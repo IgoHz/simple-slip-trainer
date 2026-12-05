@@ -66,6 +66,10 @@
   display: none;
 }
 
+.themeLabel {
+  display: inline;
+}
+
 @container controls (inline-size < 27rem) {
   .stopwatchLabel {
     position: absolute;
@@ -95,6 +99,10 @@
     display: none;
   }
 
+  .themeLabel {
+    display: none;
+  }
+
   .configGroup,
   .controls.expanded .configGroup {
     grid-column: 1 / -1;
@@ -108,7 +116,7 @@
   }
 }
 
-@container controls (inline-size >= 62rem) {
+@container controls (inline-size >= 65rem) {
   .controls {
     display: flex;
     flex-wrap: nowrap;

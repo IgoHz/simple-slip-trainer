@@ -8,6 +8,7 @@ import { RateCounter } from '@/features/adjust-rate';
 import { Stopwatch } from '@/features/manage-stopwatch';
 import { CombinationManager, MenuButton } from '@/features/manage-combinations';
 import ExpandButton from './expand-button';
+import ThemeToggle from './theme-toggle';
 
 export interface ControlsProps {
   className?: string;
@@ -72,6 +73,11 @@ export default function Controls({ className }: ControlsProps) {
             <ModeSelector className={styles.modeSelector} />
             <span className={styles.groupDivider} aria-hidden="true" />
             <RateCounter className={styles.rateCounter} />
+            <span className={styles.groupDivider} aria-hidden="true" />
+            <ThemeToggle
+              className={styles.themeToggle}
+              labelClassName={styles.themeLabel}
+            />
           </div>
         </div>
       </div>
