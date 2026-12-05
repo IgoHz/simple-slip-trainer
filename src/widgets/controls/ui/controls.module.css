@@ -1,53 +1,145 @@
+.controlsRoot {
+  container: controls / inline-size;
+  inline-size: 100%;
+  padding-block: var(--padding-normal);
+  padding-inline: max(var(--padding-normal), env(safe-area-inset-left, 0px))
+    max(var(--padding-normal), env(safe-area-inset-right, 0px));
+}
+
 .controls {
   display: grid;
-  grid-template-columns: auto 1fr auto auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
+  row-gap: var(--padding-normal);
+  column-gap: 8px;
+}
 
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.title {
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 400;
+  min-inline-size: 0;
+}
+
+.titleCompact {
+  display: inline;
+}
+
+.titleFull {
+  display: none;
+}
+
+.executionGroup {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--padding-normal);
+}
+
+.expandButton {
+  display: inline-flex;
+}
+
+.configGroup {
+  display: none;
+}
+
+.controls.expanded .configGroup {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  padding-block-start: var(--padding-normal);
+  border-top: var(--border-size) solid var(--theme-color-border);
+}
+
+.groupDivider {
+  display: none;
+}
+
+@container controls (inline-size < 27rem) {
+  .stopwatchLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@container controls (inline-size >= 34rem) {
+  .titleCompact {
+    display: none;
+  }
+
+  .titleFull {
+    display: inline;
+  }
+}
+
+@container controls (inline-size >= 42rem) {
   .expandButton {
     display: none;
   }
 
-  @media (orientation: portrait) {
-    grid-template-columns: auto 1fr auto auto;
-    grid-template-areas:
-      'menu label stopwatch expand'
-      'mode-selector mode-selector mode-selector mode-selector'
-      'rate-counter rate-counter rate-counter rate-counter';
-    gap: 8px;
+  .configGroup,
+  .controls.expanded .configGroup {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-block-start: var(--padding-normal);
+    border-top: var(--border-size) solid var(--theme-color-border);
+  }
+}
 
-    &:not(.expanded) {
-      grid-template-areas: 'menu label stopwatch expand';
+@container controls (inline-size >= 62rem) {
+  .controls {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+  }
 
-      .modeSelector,
-      .rateCounter {
-        display: none;
-      }
-    }
+  .brandGroup {
+    margin-inline-end: auto;
+  }
 
-    .menuButton {
-      grid-area: menu;
-    }
+  .executionGroup {
+    flex-shrink: 0;
+  }
 
-    .title {
-      grid-area: label;
-    }
+  .configGroup,
+  .controls.expanded .configGroup {
+    grid-column: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-block-start: 0;
+    padding-inline-start: 12px;
+    border-top: none;
+    border-inline-start: var(--border-size) solid var(--theme-color-border);
+  }
 
-    .expandButton {
-      grid-area: expand;
-      display: revert;
-    }
-
-    .modeSelector {
-      grid-area: mode-selector;
-    }
-
-    .rateCounter {
-      grid-area: rate-counter;
-    }
-
-    .stopwatch {
-      grid-area: stopwatch;
-    }
+  .groupDivider {
+    display: block;
+    inline-size: 0;
+    block-size: 1.25rem;
+    border-inline-start: var(--border-size) solid var(--theme-color-border);
   }
 }

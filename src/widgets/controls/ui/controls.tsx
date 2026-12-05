@@ -1,9 +1,8 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import clsx from 'clsx';
 import styles from './controls.module.css';
-import { PaddingWrapper } from '@/shared/ui';
 import { ModeSelector } from '@/features/select-mode';
 import { RateCounter } from '@/features/adjust-rate';
 import { Stopwatch } from '@/features/manage-stopwatch';
@@ -17,6 +16,7 @@ export interface ControlsProps {
 export default function Controls({ className }: ControlsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isManagerOpen, setIsManagerOpen] = useState(false);
+  const configPanelId = useId();
 
   const handleExpandClick = useCallback(() => {
     setIsExpanded((prevIsExpanded) => !prevIsExpanded);
@@ -32,36 +32,49 @@ export default function Controls({ className }: ControlsProps) {
 
   return (
     <>
-      <PaddingWrapper
-        className={clsx(
-          styles.controls,
-          isExpanded && styles.expanded,
-          className
-        )}
-      >
-        <MenuButton className={styles.menuButton} onClick={handleOpenManager} />
-        <h1
-          className={clsx('text-base content-center md:hidden', styles.title)}
-        >
-          SST
-        </h1>
-        <h1
-          className={clsx(
-            'hidden text-base content-center md:block',
-            styles.title
-          )}
-        >
-          Simple Slip Trainer
-        </h1>
-        <ModeSelector className={styles.modeSelector} />
-        <RateCounter className={styles.rateCounter} />
-        <Stopwatch className={styles.stopwatch} />
-        <ExpandButton
-          className={styles.expandButton}
-          isExpanded={isExpanded}
-          onClick={handleExpandClick}
-        />
-      </PaddingWrapper>
+      <div className={clsx(styles.controlsRoot, className)}>
+        <div className={clsx(styles.controls, isExpanded && styles.expanded)}>
+          <div className={styles.brandGroup}>
+            <MenuButton
+              className={styles.menuButton}
+              onClick={handleOpenManager}
+            />
+            <h1 className={styles.title} aria-label="Simple Slip Trainer">
+              <span className={styles.titleCompact} aria-hidden="true">
+                SST
+              </span>
+              <span className={styles.titleFull} aria-hidden="true">
+                Simple Slip Trainer
+              </span>
+            </h1>
+          </div>
+
+          <div
+            className={styles.executionGroup}
+            role="group"
+            aria-label="Training execution"
+          >
+            <Stopwatch labelClassName={styles.stopwatchLabel} />
+            <ExpandButton
+              className={styles.expandButton}
+              isExpanded={isExpanded}
+              ariaControls={configPanelId}
+              onClick={handleExpandClick}
+            />
+          </div>
+
+          <div
+            id={configPanelId}
+            className={styles.configGroup}
+            role="group"
+            aria-label="Training configuration"
+          >
+            <ModeSelector className={styles.modeSelector} />
+            <span className={styles.groupDivider} aria-hidden="true" />
+            <RateCounter className={styles.rateCounter} />
+          </div>
+        </div>
+      </div>
       <CombinationManager isOpen={isManagerOpen} onClose={handleCloseManager} />
     </>
   );

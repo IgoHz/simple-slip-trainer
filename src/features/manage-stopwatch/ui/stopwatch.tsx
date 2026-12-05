@@ -14,9 +14,13 @@ import StopButton from './stop-button';
 
 export interface StopwatchProps {
   className?: string;
+  labelClassName?: string;
 }
 
-export default function Stopwatch({ className }: StopwatchProps) {
+export default function Stopwatch({
+  className,
+  labelClassName
+}: StopwatchProps) {
   const isPlaying = useSessionStore(isPlayingSelector);
   const setIsPlaying = useSessionStore(setIsPlayingSelector);
   const resetSession = useSessionStore(resetSessionSelector);
@@ -43,14 +47,15 @@ export default function Stopwatch({ className }: StopwatchProps) {
   return (
     <div
       className={clsx(
-        'flex items-center justify-center',
+        'flex flex-nowrap items-center',
         'gap-[var(--padding-normal)]',
-        'md:justify-start',
         className
       )}
     >
-      <span>Time:</span>
-      <div className="inline w-[3.375rem]">{formatSecondsToTime(time)}</div>
+      <span className={clsx('text-sm', labelClassName)}>Time:</span>
+      <span className="inline-block min-w-[3.5rem] text-center text-sm leading-4 tabular-nums">
+        {formatSecondsToTime(time)}
+      </span>
       <PlayPauseButton isPlaying={isPlaying} onClick={handlePlayPauseClick} />
       <StopButton disabled={isPlaying || !time} onClick={handleResetClick} />
     </div>

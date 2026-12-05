@@ -13,11 +13,14 @@ function Button({
   label,
   icon,
   iconPosition = 'right',
+  type = 'button',
   ...restProps
 }: ButtonProps) {
   return (
     <button
+      type={type}
       className={clsx(
+        'inline-flex items-center justify-center',
         'font-sans text-sm leading-4',
         'p-[var(--padding-normal)]',
         'text-theme-text bg-theme-background',

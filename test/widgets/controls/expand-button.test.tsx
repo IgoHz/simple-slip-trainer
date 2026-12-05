@@ -6,16 +6,30 @@ import { vi } from 'vitest';
 describe('ExpandButton', () => {
   it('renders expand button when not expanded', () => {
     render(<ExpandButton isExpanded={false} onClick={() => {}} />);
-    expect(
-      screen.getByRole('button', { name: /expand button/i })
-    ).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: /expand button/i });
+    expect(button).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('renders collapse button when expanded', () => {
     render(<ExpandButton isExpanded={true} onClick={() => {}} />);
-    expect(
-      screen.getByRole('button', { name: /collapse button/i })
-    ).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: /collapse button/i });
+    expect(button).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('forwards aria-controls when provided', () => {
+    render(
+      <ExpandButton
+        isExpanded={false}
+        ariaControls="config-panel"
+        onClick={() => {}}
+      />
+    );
+    expect(screen.getByRole('button')).toHaveAttribute(
+      'aria-controls',
+      'config-panel'
+    );
   });
 
   it('calls onClick when clicked', async () => {
