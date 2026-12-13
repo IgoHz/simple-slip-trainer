@@ -1,0 +1,92 @@
+.delayRoot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 100%;
+  inline-size: 100%;
+}
+
+.triggerRow {
+  display: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  inline-size: 100%;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+}
+
+.closeButton {
+  display: none;
+}
+
+.sliderWrap {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-inline-size: 0;
+}
+
+.mobileSlider {
+  flex: 1 1 auto;
+  inline-size: auto;
+  min-inline-size: 5rem;
+}
+
+@container controls (inline-size >= 42rem) {
+  .delayRoot {
+    flex: 0 0 auto;
+    inline-size: auto;
+    flex-direction: row;
+    align-items: center;
+    padding-block-start: 0;
+    border-top: none;
+  }
+
+  .triggerRow {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--spacing-1);
+  }
+
+  .panel {
+    display: none;
+  }
+
+  .panel[data-open='true'] {
+    position: fixed;
+    z-index: var(--z-popover);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3);
+    border: var(--border-width-thick) solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-pixel);
+  }
+
+  .panelHeader {
+    padding-block-end: var(--spacing-1);
+    border-bottom: var(--border-width-thick) solid var(--color-border);
+  }
+
+  .closeButton {
+    display: inline-flex;
+  }
+
+  .mobileSlider {
+    flex: 0 0 auto;
+    inline-size: 7.5rem;
+  }
+}

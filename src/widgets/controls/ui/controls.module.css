@@ -70,6 +70,14 @@
   display: inline;
 }
 
+.mobileSectionDivider {
+  display: none;
+}
+
+.controls.expanded .mobileSectionDivider {
+  display: block;
+}
+
 @container controls (inline-size < 27rem) {
   .stopwatchLabel {
     position: absolute;
@@ -103,6 +111,11 @@
     display: none;
   }
 
+  .mobileSectionDivider,
+  .controls.expanded .mobileSectionDivider {
+    display: none;
+  }
+
   .configGroup,
   .controls.expanded .configGroup {
     grid-column: 1 / -1;
@@ -116,7 +129,7 @@
   }
 }
 
-@container controls (inline-size >= 65rem) {
+@container controls (inline-size >= 76rem) {
   .controls {
     display: flex;
     flex-wrap: nowrap;

@@ -9,7 +9,13 @@ import {
   PunchCombination,
   selectSequence
 } from '@/entities/combination';
-import { calcRateCoeficient, TrainingMode } from '@/entities/session';
+import {
+  calculateInterSequenceDelayMs,
+  DEFAULT_MODE_SEQUENCE_DELAYS,
+  getBaseTempoIntervalMs,
+  SequenceDelayConfig,
+  TrainingMode
+} from '@/entities/session';
 import { logSequenceDev } from './logger';
 
 export interface UsePlaybackEngineOptions {
@@ -20,6 +26,7 @@ export interface UsePlaybackEngineOptions {
   combinations?: readonly PunchCombination[];
   mixedProbability?: number;
   defaultIntervalMs?: number;
+  sequenceDelay?: SequenceDelayConfig;
 }
 
 export interface UsePlaybackEngineResult {
@@ -27,6 +34,7 @@ export interface UsePlaybackEngineResult {
   animationDuration: string | undefined;
   animationKey: number;
   currentSequence: PlaybackSequence | null;
+  isDelaying: boolean;
 }
 
 export function usePlaybackEngine({
@@ -36,7 +44,8 @@ export function usePlaybackEngine({
   resetCount,
   combinations = PRESET_COMBINATIONS,
   mixedProbability = DEFAULT_MIXED_COMBINATION_PROBABILITY,
-  defaultIntervalMs
+  defaultIntervalMs,
+  sequenceDelay
 }: UsePlaybackEngineOptions): UsePlaybackEngineResult {
   const [activeSectorIndex, setActiveSectorIndex] = useState<number | null>(
     null
@@ -47,20 +56,31 @@ export function usePlaybackEngine({
   const [animationKey, setAnimationKey] = useState(0);
   const [currentSequence, setCurrentSequence] =
     useState<PlaybackSequence | null>(null);
+  const [isDelaying, setIsDelaying] = useState(false);
 
   const timerIdRef = useRef<NodeJS.Timeout | number | null>(null);
   const sequenceRef = useRef<PlaybackSequence | null>(null);
   const combinationsRef = useRef(combinations);
+  const rateRef = useRef(rate);
+  const sequenceDelayRef = useRef(sequenceDelay);
+  const isDelayingRef = useRef(false);
   const stepIndexRef = useRef(0);
   const stepRemainingMsRef = useRef(0);
   const stepStartTimeRef = useRef(0);
   const prevIndexRef = useRef(0);
   const prevRepeatCountRef = useRef(0);
-  const prevSequenceTypeRef = useRef<'single' | 'combination' | null>(null);
 
   useEffect(() => {
     combinationsRef.current = combinations;
   }, [combinations]);
+
+  useEffect(() => {
+    rateRef.current = rate;
+  }, [rate]);
+
+  useEffect(() => {
+    sequenceDelayRef.current = sequenceDelay;
+  }, [sequenceDelay]);
 
   const clearTimer = () => {
     if (timerIdRef.current !== null) {
@@ -69,15 +89,23 @@ export function usePlaybackEngine({
     }
   };
 
-  const getRateCadence = () => {
-    return Math.max(50, calcRateCoeficient(rate) * 2 * 1000);
-  };
-
   const engine = useEffectEvent(function runEngine(
     action: 'start_or_resume' | 'timeout'
   ) {
+    function getRateCadence(): number {
+      return getBaseTempoIntervalMs(rateRef.current);
+    }
+
+    function getInterSequenceDelayMs(): number {
+      const config =
+        sequenceDelayRef.current ?? DEFAULT_MODE_SEQUENCE_DELAYS[mode];
+      return calculateInterSequenceDelayMs(rateRef.current, config);
+    }
+
     function playStep(step: PlaybackStep, durationMs: number) {
       clearTimer();
+      isDelayingRef.current = false;
+      setIsDelaying(false);
       stepStartTimeRef.current = Date.now();
       stepRemainingMsRef.current = durationMs;
 
@@ -96,7 +124,27 @@ export function usePlaybackEngine({
       }, durationMs);
     }
 
+    function startDelay(delayMs: number) {
+      clearTimer();
+      isDelayingRef.current = true;
+      setIsDelaying(true);
+      sequenceRef.current = null;
+      setCurrentSequence(null);
+      stepIndexRef.current = 0;
+      setActiveSectorIndex(null);
+      setAnimationDuration(undefined);
+      stepStartTimeRef.current = Date.now();
+      stepRemainingMsRef.current = delayMs;
+
+      timerIdRef.current = setTimeout(() => {
+        runEngine('timeout');
+      }, delayMs);
+    }
+
     function startNext() {
+      isDelayingRef.current = false;
+      setIsDelaying(false);
+
       const rateCadence = getRateCadence();
       const result = selectSequence({
         mode,
@@ -105,13 +153,11 @@ export function usePlaybackEngine({
         mixedProbability,
         defaultIntervalMs,
         prevIndex: prevIndexRef.current,
-        prevRepeatCount: prevRepeatCountRef.current,
-        prevSequenceType: prevSequenceTypeRef.current ?? undefined
+        prevRepeatCount: prevRepeatCountRef.current
       });
 
       prevIndexRef.current = result.nextIndex;
       prevRepeatCountRef.current = result.nextRepeatCount;
-      prevSequenceTypeRef.current = result.sequence.type;
       sequenceRef.current = result.sequence;
       setCurrentSequence(result.sequence);
       stepIndexRef.current = 0;
@@ -126,6 +172,15 @@ export function usePlaybackEngine({
 
     if (action === 'timeout') {
       timerIdRef.current = null;
+
+      if (isDelayingRef.current) {
+        isDelayingRef.current = false;
+        setIsDelaying(false);
+        stepRemainingMsRef.current = 0;
+        startNext();
+        return;
+      }
+
       const seq = sequenceRef.current;
       if (!seq) {
         return;
@@ -135,16 +190,32 @@ export function usePlaybackEngine({
         stepIndexRef.current = nextIndex;
         playStep(seq.steps[nextIndex], seq.steps[nextIndex].durationMs);
       } else {
-        sequenceRef.current = null;
-        setCurrentSequence(null);
-        stepIndexRef.current = 0;
-        stepRemainingMsRef.current = 0;
-        startNext();
+        const delayMs = getInterSequenceDelayMs();
+        if (delayMs > 0) {
+          startDelay(delayMs);
+        } else {
+          sequenceRef.current = null;
+          setCurrentSequence(null);
+          stepIndexRef.current = 0;
+          stepRemainingMsRef.current = 0;
+          startNext();
+        }
       }
       return;
     }
 
     if (action === 'start_or_resume') {
+      if (isDelayingRef.current) {
+        if (stepRemainingMsRef.current > 0) {
+          startDelay(stepRemainingMsRef.current);
+        } else {
+          isDelayingRef.current = false;
+          setIsDelaying(false);
+          startNext();
+        }
+        return;
+      }
+
       const seq = sequenceRef.current;
       if (seq && stepIndexRef.current < seq.steps.length) {
         const currentStep = seq.steps[stepIndexRef.current];
@@ -167,7 +238,8 @@ export function usePlaybackEngine({
       prevResetCountRef.current = resetCount;
       clearTimer();
       sequenceRef.current = null;
-      prevSequenceTypeRef.current = null;
+      isDelayingRef.current = false;
+      setIsDelaying(false);
       stepIndexRef.current = 0;
       stepRemainingMsRef.current = 0;
       setActiveSectorIndex(null);
@@ -192,7 +264,8 @@ export function usePlaybackEngine({
       prevModeRef.current = mode;
       clearTimer();
       sequenceRef.current = null;
-      prevSequenceTypeRef.current = null;
+      isDelayingRef.current = false;
+      setIsDelaying(false);
       stepIndexRef.current = 0;
       stepRemainingMsRef.current = 0;
     }
@@ -221,6 +294,7 @@ export function usePlaybackEngine({
     activeSectorIndex: displaySectorIndex,
     animationDuration: displayAnimationDuration,
     animationKey,
-    currentSequence
+    currentSequence,
+    isDelaying: isPlaying && isDelaying
   };
 }

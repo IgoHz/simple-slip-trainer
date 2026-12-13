@@ -4,9 +4,11 @@ import {
   isPlayingSelector,
   modeSelector,
   resetCountSelector,
+  sequenceDelaysSelector,
   setRateSelector,
   setIsPlayingSelector,
   setModeSelector,
+  setSequenceDelaySelector,
   resetSessionSelector
 } from '@/entities/session';
 
@@ -31,6 +33,11 @@ describe('session selectors', () => {
     expect(resetCountSelector(state)).toBe(state.resetCount);
   });
 
+  it('sequenceDelaysSelector should return sequenceDelays', () => {
+    const state = useSessionStore.getState();
+    expect(sequenceDelaysSelector(state)).toBe(state.sequenceDelays);
+  });
+
   it('setRateSelector should return setRate function', () => {
     const state = useSessionStore.getState();
     expect(setRateSelector(state)).toBe(state.setRate);
@@ -44,6 +51,11 @@ describe('session selectors', () => {
   it('setModeSelector should return setMode function', () => {
     const state = useSessionStore.getState();
     expect(setModeSelector(state)).toBe(state.setMode);
+  });
+
+  it('setSequenceDelaySelector should return setSequenceDelay function', () => {
+    const state = useSessionStore.getState();
+    expect(setSequenceDelaySelector(state)).toBe(state.setSequenceDelay);
   });
 
   it('resetSessionSelector should return resetSession function', () => {

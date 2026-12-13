@@ -3,8 +3,10 @@
 import { useCallback, useId, useState } from 'react';
 import clsx from 'clsx';
 import styles from './controls.module.css';
+import { Divider } from '@/shared/ui';
 import { ModeSelector } from '@/features/select-mode';
 import { RateCounter } from '@/features/adjust-rate';
+import { SequenceDelayControl } from '@/features/configure-delay';
 import { Stopwatch } from '@/features/manage-stopwatch';
 import { CombinationManager, MenuButton } from '@/features/manage-combinations';
 import ExpandButton from './expand-button';
@@ -71,9 +73,12 @@ export default function Controls({ className }: ControlsProps) {
             aria-label="Training configuration"
           >
             <ModeSelector className={styles.modeSelector} />
-            <span className={styles.groupDivider} aria-hidden="true" />
+            <Divider orientation="vertical" className={styles.groupDivider} />
             <RateCounter className={styles.rateCounter} />
-            <span className={styles.groupDivider} aria-hidden="true" />
+            <Divider orientation="vertical" className={styles.groupDivider} />
+            <SequenceDelayControl className={styles.delayControl} />
+            <Divider orientation="vertical" className={styles.groupDivider} />
+            <Divider className={styles.mobileSectionDivider} />
             <ThemeToggle
               className={styles.themeToggle}
               labelClassName={styles.themeLabel}

@@ -375,14 +375,28 @@ describe('usePlaybackEngine', () => {
     );
   });
 
-  it('inserts a rest delay after a single punch when followed by a combination in MIXED mode', () => {
-    // We mock Math.random:
-    // Call 1: in selectSequence (randomFn < mixedProbability) -> return 0.8 (selects SINGLE)
-    // Call 2: in selectSequence (randomFn < mixedProbability) -> return 0.2 (selects COMBO)
+  it('applies inter-sequence delay between sequences in MIXED mode (single -> delay -> combo -> delay -> single)', () => {
+    const directCombo: PunchCombination = {
+      id: 'direct-1-2',
+      name: 'Direct 1-2',
+      punches: [
+        SectorPosition.UPPER_LEFT_STRAIGHT,
+        SectorPosition.UPPER_RIGHT_STRAIGHT
+      ],
+      intervalMs: 600
+    };
+
+    // Call 1: selectSequence -> 0.8 (SINGLE)
+    // Call 2: SectorManager.getRandomIndex -> 0.1
+    // Call 3: selectSequence -> 0.2 (COMBO; direct SectorPosition avoids Math.random)
+    // Call 4: selectSequence -> 0.8 (SINGLE)
     let callCount = 0;
     const mockRandom = vi.spyOn(Math, 'random').mockImplementation(() => {
       callCount++;
-      return callCount === 1 ? 0.8 : 0.2;
+      if (callCount === 1) return 0.8;
+      if (callCount === 2) return 0.1;
+      if (callCount === 3) return 0.2;
+      return 0.8;
     });
 
     const { result } = renderHook(() =>
@@ -391,31 +405,320 @@ describe('usePlaybackEngine', () => {
         rate: 60, // 2000ms cadence
         mode: TrainingMode.MIXED,
         mixedProbability: 0.5,
-        combinations: [testCombo]
+        combinations: [directCombo],
+        sequenceDelay: {
+          strategy: 'fixed',
+          fixedDelayMs: 1200,
+          adaptiveMultiplier: 1
+        }
       })
     );
 
-    // Initial sequence is a single punch: punch is active immediately
+    // Sequence 1: single punch (2000ms)
+    expect(result.current.currentSequence?.type).toBe('single');
+    expect(result.current.activeSectorIndex).not.toBeNull();
+    expect(result.current.isDelaying).toBe(false);
+
+    // Single punch completes -> enters 1200ms inter-sequence delay
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(result.current.isDelaying).toBe(true);
+    expect(result.current.currentSequence).toBeNull();
+    expect(result.current.activeSectorIndex).toBeNull();
+
+    // Still delaying at 1190ms
+    act(() => {
+      vi.advanceTimersByTime(1190);
+    });
+    expect(result.current.isDelaying).toBe(true);
+
+    // At 1200ms -> Sequence 2 (combination) starts immediately with punch 1
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(result.current.isDelaying).toBe(false);
+    expect(result.current.currentSequence?.type).toBe('combination');
+    expect(result.current.activeSectorIndex).not.toBeNull();
+
+    // Intra-combination interval (600ms) runs without inter-sequence delay
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(result.current.isDelaying).toBe(false);
+    expect(result.current.activeSectorIndex).not.toBeNull();
+
+    // Combo punch 2 finishes (600ms) -> enters 1200ms inter-sequence delay
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(result.current.isDelaying).toBe(true);
+    expect(result.current.activeSectorIndex).toBeNull();
+
+    // 1200ms delay completes -> Sequence 3 (single punch) starts
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    expect(result.current.isDelaying).toBe(false);
     expect(result.current.currentSequence?.type).toBe('single');
     expect(result.current.activeSectorIndex).not.toBeNull();
 
-    // Advance 2000ms: single punch finishes, transitions to combination
-    act(() => {
-      vi.advanceTimersByTime(2000);
-    });
+    mockRandom.mockRestore();
+  });
 
-    // Since single was followed by combo, Step 0 of combo is a rest delay!
-    expect(result.current.currentSequence?.type).toBe('combination');
-    expect(result.current.activeSectorIndex).toBeNull();
+  it('applies inter-sequence delay between individual punches in RANDOM_SINGLES mode', () => {
+    const { result } = renderHook(() =>
+      usePlaybackEngine({
+        isPlaying: true,
+        rate: 120, // 1000ms single punch
+        mode: TrainingMode.RANDOM_SINGLES,
+        sequenceDelay: {
+          strategy: 'fixed',
+          fixedDelayMs: 500,
+          adaptiveMultiplier: 1
+        }
+      })
+    );
 
-    // Advance 2000ms through the rest delay
-    act(() => {
-      vi.advanceTimersByTime(2000);
-    });
-
-    // Combo punch 1 is now active!
+    const firstId = result.current.currentSequence?.id;
+    expect(result.current.currentSequence?.type).toBe('single');
     expect(result.current.activeSectorIndex).not.toBeNull();
 
-    mockRandom.mockRestore();
+    // Single punch completes after 1000ms -> enters 500ms inter-sequence delay
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current.isDelaying).toBe(true);
+    expect(result.current.activeSectorIndex).toBeNull();
+
+    // Still delaying after 400ms
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(result.current.isDelaying).toBe(true);
+
+    // After remaining 100ms, next single punch starts
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(result.current.isDelaying).toBe(false);
+    expect(result.current.currentSequence?.type).toBe('single');
+    expect(result.current.currentSequence?.id).not.toBe(firstId);
+    expect(result.current.activeSectorIndex).not.toBeNull();
+  });
+
+  it('preserves fixed inter-sequence delay when training rate changes and updates adaptive delay dynamically', () => {
+    // Fixed delay stays 700ms across rate changes
+    const fixedHook = renderHook(
+      ({ rate }) =>
+        usePlaybackEngine({
+          isPlaying: true,
+          rate,
+          mode: TrainingMode.COMBINATIONS,
+          combinations: [testCombo],
+          sequenceDelay: {
+            strategy: 'fixed',
+            fixedDelayMs: 700,
+            adaptiveMultiplier: 1
+          }
+        }),
+      { initialProps: { rate: 60 } }
+    );
+
+    fixedHook.rerender({ rate: 240 });
+
+    // Finish combo (600 + 600 = 1200ms)
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    expect(fixedHook.result.current.isDelaying).toBe(true);
+
+    // Fixed delay still 700ms even at fast rate 240
+    act(() => {
+      vi.advanceTimersByTime(690);
+    });
+    expect(fixedHook.result.current.isDelaying).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(fixedHook.result.current.isDelaying).toBe(false);
+    expect(fixedHook.result.current.activeSectorIndex).not.toBeNull();
+    fixedHook.unmount();
+
+    // Adaptive delay recalculates using updated rate on next scheduling decision
+    const adaptiveHook = renderHook(
+      ({ rate }) =>
+        usePlaybackEngine({
+          isPlaying: true,
+          rate,
+          mode: TrainingMode.COMBINATIONS,
+          combinations: [testCombo],
+          sequenceDelay: {
+            strategy: 'adaptive',
+            fixedDelayMs: 700,
+            adaptiveMultiplier: 1.5
+          }
+        }),
+      { initialProps: { rate: 60 } }
+    );
+
+    // Change rate from 60 (2000ms) to 150 (800ms) during active combo
+    adaptiveHook.rerender({ rate: 150 });
+    expect(vi.getTimerCount()).toBe(1);
+
+    // Finish combo (600 + 600 = 1200ms)
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    expect(adaptiveHook.result.current.isDelaying).toBe(true);
+
+    // Adaptive delay should be 800 * 1.5 = 1200ms
+    act(() => {
+      vi.advanceTimersByTime(1190);
+    });
+    expect(adaptiveHook.result.current.isDelaying).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(adaptiveHook.result.current.isDelaying).toBe(false);
+    expect(adaptiveHook.result.current.activeSectorIndex).not.toBeNull();
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it('preserves remaining inter-sequence delay across pause and resume without duplicating timers', () => {
+    const { result, rerender } = renderHook(
+      ({ isPlaying }) =>
+        usePlaybackEngine({
+          isPlaying,
+          rate: 120,
+          mode: TrainingMode.COMBINATIONS,
+          combinations: [testCombo],
+          sequenceDelay: {
+            strategy: 'fixed',
+            fixedDelayMs: 1000,
+            adaptiveMultiplier: 1
+          }
+        }),
+      { initialProps: { isPlaying: true } }
+    );
+
+    // Run through 2-punch combo (600 + 600 = 1200ms) to enter 1000ms delay
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    expect(result.current.isDelaying).toBe(true);
+    expect(result.current.activeSectorIndex).toBeNull();
+
+    // Advance 350ms into the 1000ms inter-sequence delay (650ms remaining)
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
+
+    // Pause during delay
+    rerender({ isPlaying: false });
+    expect(vi.getTimerCount()).toBe(0);
+    expect(result.current.isDelaying).toBe(false);
+
+    // Idle time while paused does not advance delay
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(result.current.activeSectorIndex).toBeNull();
+
+    // Resume: resumes remaining 650ms rather than restarting full 1000ms
+    rerender({ isPlaying: true });
+    expect(vi.getTimerCount()).toBe(1);
+    expect(result.current.isDelaying).toBe(true);
+    expect(result.current.activeSectorIndex).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(640);
+    });
+    expect(result.current.isDelaying).toBe(true);
+    expect(result.current.activeSectorIndex).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(result.current.isDelaying).toBe(false);
+    expect(result.current.activeSectorIndex).not.toBeNull();
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it('cancels pending inter-sequence delay on reset and applies config changes on next scheduling', () => {
+    const { result, rerender } = renderHook(
+      ({ isPlaying, resetCount, sequenceDelay }) =>
+        usePlaybackEngine({
+          isPlaying,
+          rate: 120,
+          mode: TrainingMode.COMBINATIONS,
+          resetCount,
+          combinations: [testCombo],
+          sequenceDelay
+        }),
+      {
+        initialProps: {
+          isPlaying: true,
+          resetCount: 0,
+          sequenceDelay: {
+            strategy: 'fixed' as const,
+            fixedDelayMs: 1000,
+            adaptiveMultiplier: 1
+          }
+        }
+      }
+    );
+
+    // Finish combo to enter inter-sequence delay
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    expect(result.current.isDelaying).toBe(true);
+    expect(vi.getTimerCount()).toBe(1);
+
+    // Trigger reset during inter-sequence delay
+    rerender({
+      isPlaying: false,
+      resetCount: 1,
+      sequenceDelay: {
+        strategy: 'fixed' as const,
+        fixedDelayMs: 500,
+        adaptiveMultiplier: 1
+      }
+    });
+    expect(vi.getTimerCount()).toBe(0);
+    expect(result.current.isDelaying).toBe(false);
+    expect(result.current.currentSequence).toBeNull();
+
+    // Advance timers well past old delay — nothing triggers
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(result.current.activeSectorIndex).toBeNull();
+
+    // Restart after reset uses updated 500ms delay after new combo finishes
+    rerender({
+      isPlaying: true,
+      resetCount: 1,
+      sequenceDelay: {
+        strategy: 'fixed' as const,
+        fixedDelayMs: 500,
+        adaptiveMultiplier: 1
+      }
+    });
+    expect(result.current.activeSectorIndex).not.toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    expect(result.current.isDelaying).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(result.current.isDelaying).toBe(false);
+    expect(result.current.activeSectorIndex).not.toBeNull();
   });
 });

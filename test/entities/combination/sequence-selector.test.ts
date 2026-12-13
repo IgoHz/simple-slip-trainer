@@ -127,10 +127,8 @@ describe('Sequence Selector', () => {
       expect(result.sequence.combinationId).toBe(expectedCombo.id);
       expect(result.sequence.combinationName).toBe(expectedCombo.name);
 
-      // Steps include punch steps + 1 final rest step
-      expect(result.sequence.steps).toHaveLength(
-        expectedCombo.punches.length + 1
-      );
+      // Steps match the exact punches of the combination without embedded inter-sequence rest
+      expect(result.sequence.steps).toHaveLength(expectedCombo.punches.length);
 
       // Verify punch order
       expectedCombo.punches.forEach((punch, idx) => {
@@ -142,12 +140,6 @@ describe('Sequence Selector', () => {
         const pos = sectorPositionsConfig[step.sectorIndex];
         expect(pos).toBe(punch);
       });
-
-      // Verify trailing rest step
-      const restStep = result.sequence.steps[result.sequence.steps.length - 1];
-      expect(restStep.isRest).toBe(true);
-      expect(restStep.sectorIndex).toBe(-1);
-      expect(restStep.durationMs).toBe(2000);
     });
 
     it('defaults combination punch interval to rateCadence when no intervalMs is specified', () => {
@@ -184,7 +176,7 @@ describe('Sequence Selector', () => {
         combinations: [directCombo]
       });
 
-      expect(result.sequence.steps).toHaveLength(4); // 3 punches + 1 rest
+      expect(result.sequence.steps).toHaveLength(3); // 3 punches
 
       // Step 0: upper left straight
       expect(result.sequence.steps[0].sectorIndex).toBe(
@@ -229,9 +221,9 @@ describe('Sequence Selector', () => {
         defaultIntervalMs: 600
       });
 
+      expect(result.sequence.steps).toHaveLength(2);
       expect(result.sequence.steps[0].durationMs).toBe(400);
       expect(result.sequence.steps[1].durationMs).toBe(400);
-      expect(result.sequence.steps[2].durationMs).toBe(1500); // rest step
     });
 
     it('handles combination containing a single punch', () => {
@@ -248,10 +240,9 @@ describe('Sequence Selector', () => {
         combinations: [singlePunchCombo]
       });
 
-      expect(result.sequence.steps).toHaveLength(2); // 1 punch + 1 rest
+      expect(result.sequence.steps).toHaveLength(1);
       expect(result.sequence.steps[0].punchType).toBe(PunchType.LEFT_STRAIGHT);
       expect(result.sequence.steps[0].durationMs).toBe(500);
-      expect(result.sequence.steps[1].isRest).toBe(true);
     });
 
     it('falls back to single punch sequence if combinations list is empty', () => {
@@ -326,43 +317,9 @@ describe('Sequence Selector', () => {
       expect(result.sequence.steps).toHaveLength(1);
     });
 
-    it('adds leading rest step before a combo when preceded by a single punch in MIXED mode', () => {
+    it('returns combination punch steps cleanly without embedded rest steps in MIXED mode', () => {
       const mockRandom = () => 0.2; // Select combination
       const result = selectSequence(
-        {
-          mode: TrainingMode.MIXED,
-          rateCadence: 2000,
-          combinations: PRESET_COMBINATIONS,
-          mixedProbability: 0.5,
-          prevSequenceType: 'single'
-        },
-        mockRandom
-      );
-
-      expect(result.sequence.type).toBe('combination');
-      const firstStep = result.sequence.steps[0];
-      expect(firstStep.isRest).toBe(true);
-      expect(firstStep.sectorIndex).toBe(-1);
-      expect(firstStep.durationMs).toBe(2000);
-    });
-
-    it('does not add leading rest step before a combo when preceded by another combo or on start', () => {
-      const mockRandom = () => 0.2; // Select combination
-      const resultAfterCombo = selectSequence(
-        {
-          mode: TrainingMode.MIXED,
-          rateCadence: 2000,
-          combinations: PRESET_COMBINATIONS,
-          mixedProbability: 0.5,
-          prevSequenceType: 'combination'
-        },
-        mockRandom
-      );
-
-      expect(resultAfterCombo.sequence.type).toBe('combination');
-      expect(resultAfterCombo.sequence.steps[0].isRest).toBeFalsy();
-
-      const resultInitial = selectSequence(
         {
           mode: TrainingMode.MIXED,
           rateCadence: 2000,
@@ -372,8 +329,8 @@ describe('Sequence Selector', () => {
         mockRandom
       );
 
-      expect(resultInitial.sequence.type).toBe('combination');
-      expect(resultInitial.sequence.steps[0].isRest).toBeFalsy();
+      expect(result.sequence.type).toBe('combination');
+      expect(result.sequence.steps.every((step) => !step.isRest)).toBe(true);
     });
   });
 });

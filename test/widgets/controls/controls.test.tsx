@@ -38,6 +38,9 @@ describe('Controls', () => {
     expect(
       screen.getByRole('group', { name: /training rate/i })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: /inter-sequence delay/i })
+    ).toBeInTheDocument();
   });
 
   it('renders expand button with disclosure attributes', () => {
