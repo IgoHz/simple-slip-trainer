@@ -12,10 +12,7 @@ export interface MenuButtonProps {
 export function MenuButton({ className, onClick }: MenuButtonProps) {
   return (
     <Button
-      className={clsx(
-        'min-h-7 min-w-7 [@media(pointer:coarse)]:min-h-8 [@media(pointer:coarse)]:min-w-8',
-        className
-      )}
+      className={clsx('min-h-control min-w-control', className)}
       aria-label="Combination manager"
       title="Combination Manager"
       icon={<Icon iconName="menu" />}

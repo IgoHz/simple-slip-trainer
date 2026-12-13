@@ -115,16 +115,13 @@ export function CombinationForm({
           maxLength={40}
           className={clsx(
             'w-full',
-            errors.name && '!border-red-600 focus:!outline-red-600'
+            errors.name && '!border-danger focus:!outline-danger'
           )}
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? 'combo-name-error' : undefined}
         />
         {errors.name && (
-          <span
-            id="combo-name-error"
-            className="text-xs text-red-600 dark:text-red-400 font-bold"
-          >
+          <span id="combo-name-error" className="text-xs text-danger font-bold">
             {errors.name}
           </span>
         )}
@@ -136,7 +133,7 @@ export function CombinationForm({
         error={errors.punches}
       />
 
-      <div className="flex items-center justify-end gap-2 pt-3 border-t-2 border-theme-border">
+      <div className="flex items-center justify-end gap-2 pt-3 border-t-2 border-border">
         <Button
           type="button"
           label="Cancel"
@@ -146,7 +143,7 @@ export function CombinationForm({
         <Button
           type="submit"
           label={isEditing ? 'Save Changes' : 'Create Combination'}
-          className="!px-3 !py-1 text-xs font-bold !bg-theme-text !border-theme-text !text-theme-background"
+          className="!px-3 !py-1 text-xs font-bold !bg-accent !border-accent !text-accent-text"
         />
       </div>
 

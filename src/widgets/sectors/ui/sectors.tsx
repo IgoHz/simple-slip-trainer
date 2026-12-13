@@ -57,8 +57,8 @@ export default function Sectors({ className }: SectorsProps) {
     <PaddingWrapper
       className={clsx(
         'relative flex flex-wrap',
-        'mx-[var(--padding-normal)] max-[960px]:landscape:mb-[var(--padding-normal)]',
-        'border-2 border-theme-border bg-theme-foreground',
+        'mx-1 max-[960px]:landscape:mb-1',
+        'border-2 border-border bg-playfield',
         className
       )}
     >

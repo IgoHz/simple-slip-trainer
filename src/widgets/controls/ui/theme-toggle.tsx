@@ -15,14 +15,9 @@ export function ThemeToggle({ className, labelClassName }: ThemeToggleProps) {
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
 
   return (
-    <div
-      className={clsx(
-        'flex items-center gap-[var(--padding-normal)]',
-        className
-      )}
-    >
+    <div className={clsx('flex items-center gap-1', className)}>
       <Button
-        className="min-h-7 min-w-7 [@media(pointer:coarse)]:min-h-8 [@media(pointer:coarse)]:min-w-8"
+        className="min-h-control min-w-control"
         aria-label={`Switch to ${nextTheme} theme`}
         aria-pressed={theme === 'light'}
         title={`Current theme: ${theme}. Switch to ${nextTheme} theme`}

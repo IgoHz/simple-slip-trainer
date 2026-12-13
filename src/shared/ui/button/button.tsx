@@ -22,9 +22,9 @@ function Button({
       className={clsx(
         'inline-flex items-center justify-center',
         'font-sans text-sm leading-4',
-        'p-[var(--padding-normal)]',
-        'text-theme-text bg-theme-background',
-        'border-2 border-theme-border',
+        'p-1',
+        'text-control-text bg-control-background',
+        'border-2 border-border',
         '[&_svg]:block',
         styles.button,
         className

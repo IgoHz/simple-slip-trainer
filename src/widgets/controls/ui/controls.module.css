@@ -1,30 +1,30 @@
 .controlsRoot {
   container: controls / inline-size;
   inline-size: 100%;
-  padding-block: var(--padding-normal);
-  padding-inline: max(var(--padding-normal), env(safe-area-inset-left, 0px))
-    max(var(--padding-normal), env(safe-area-inset-right, 0px));
+  padding-block: var(--spacing-1);
+  padding-inline: max(var(--spacing-1), env(safe-area-inset-left, 0px))
+    max(var(--spacing-1), env(safe-area-inset-right, 0px));
 }
 
 .controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  row-gap: var(--padding-normal);
-  column-gap: 8px;
+  row-gap: var(--spacing-1);
+  column-gap: var(--spacing-2);
 }
 
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-2);
   min-inline-size: 0;
 }
 
 .title {
-  font-size: 1rem;
-  line-height: 1.25;
-  font-weight: 400;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-normal);
   min-inline-size: 0;
 }
 
@@ -40,7 +40,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--padding-normal);
+  gap: var(--spacing-1);
 }
 
 .expandButton {
@@ -57,9 +57,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 16px;
-  padding-block-start: var(--padding-normal);
-  border-top: var(--border-size) solid var(--theme-color-border);
+  gap: var(--spacing-2) var(--spacing-4);
+  padding-block-start: var(--spacing-1);
+  border-top: var(--border-width-thick) solid var(--color-border);
 }
 
 .groupDivider {
@@ -110,9 +110,9 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 16px;
-    padding-block-start: var(--padding-normal);
-    border-top: var(--border-size) solid var(--theme-color-border);
+    gap: var(--spacing-2) var(--spacing-4);
+    padding-block-start: var(--spacing-1);
+    border-top: var(--border-width-thick) solid var(--color-border);
   }
 }
 
@@ -121,7 +121,7 @@
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 12px;
+    gap: var(--spacing-3);
   }
 
   .brandGroup {
@@ -137,17 +137,17 @@
     grid-column: auto;
     flex-wrap: nowrap;
     justify-content: flex-end;
-    gap: 12px;
+    gap: var(--spacing-3);
     padding-block-start: 0;
-    padding-inline-start: 12px;
+    padding-inline-start: var(--spacing-3);
     border-top: none;
-    border-inline-start: var(--border-size) solid var(--theme-color-border);
+    border-inline-start: var(--border-width-thick) solid var(--color-border);
   }
 
   .groupDivider {
     display: block;
     inline-size: 0;
-    block-size: 1.25rem;
-    border-inline-start: var(--border-size) solid var(--theme-color-border);
+    block-size: var(--size-divider-height);
+    border-inline-start: var(--border-width-thick) solid var(--color-border);
   }
 }

@@ -45,13 +45,7 @@ export default function Stopwatch({
   }, [resetSession]);
 
   return (
-    <div
-      className={clsx(
-        'flex flex-nowrap items-center',
-        'gap-[var(--padding-normal)]',
-        className
-      )}
-    >
+    <div className={clsx('flex flex-nowrap items-center gap-1', className)}>
       <span className={clsx('text-sm', labelClassName)}>Time:</span>
       <span className="inline-block min-w-[3.5rem] text-center text-sm leading-4 tabular-nums">
         {formatSecondsToTime(time)}

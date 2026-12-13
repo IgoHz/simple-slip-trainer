@@ -133,14 +133,14 @@ export function CombinationManager({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex overflow-hidden"
+      className="fixed inset-0 z-[var(--z-drawer)] flex overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="combination-manager-title"
     >
       <button
         type="button"
-        className="fixed inset-0 bg-[var(--theme-color-overlay)] backdrop-blur-xs cursor-default transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-overlay backdrop-blur-xs cursor-default transition-opacity animate-in fade-in duration-200"
         aria-label="Backdrop"
         tabIndex={-1}
         onClick={handleBackdropClick}
@@ -148,17 +148,17 @@ export function CombinationManager({
       <div
         ref={drawerRef}
         className={clsx(
-          'relative z-10 flex flex-col',
-          'w-full max-w-full md:max-w-[420px] h-full',
-          'bg-theme-background text-theme-text',
-          'border-r-2 border-theme-border',
+          'relative z-[var(--z-content)] flex flex-col',
+          'w-full max-w-full md:max-w-[var(--size-drawer-max-width)] h-full',
+          'bg-surface text-text-primary',
+          'border-r-2 border-border',
           'shadow-2xl overflow-hidden',
           'animate-in slide-in-from-left duration-200',
           className
         )}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between p-3 border-b-2 border-theme-border bg-theme-foreground/30">
+        <div className="flex items-center justify-between p-3 border-b-2 border-border bg-surface-secondary">
           <div className="flex items-center gap-2">
             {view !== 'list' && (
               <Button

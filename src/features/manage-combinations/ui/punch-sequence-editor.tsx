@@ -108,7 +108,7 @@ export function PunchSequenceEditor({
         <label className="text-xs font-bold uppercase tracking-wider">
           Punch Sequence ({punches.length})
         </label>
-        <span className="text-[11px] text-theme-text/70">
+        <span className="text-[11px] text-text-secondary">
           In execution order
         </span>
       </div>
@@ -117,12 +117,12 @@ export function PunchSequenceEditor({
       <div
         className={clsx(
           'flex flex-col gap-1.5 p-2',
-          'border-2 border-theme-border bg-theme-foreground/20',
+          'border-2 border-border bg-surface-secondary',
           'max-h-64 overflow-y-auto'
         )}
       >
         {punches.length === 0 ? (
-          <div className="py-4 text-center text-xs text-theme-text/60 italic">
+          <div className="py-4 text-center text-xs text-text-secondary italic">
             No punches added yet. Tap a punch button below to start the
             sequence.
           </div>
@@ -137,11 +137,11 @@ export function PunchSequenceEditor({
                 key={index}
                 className={clsx(
                   'flex items-center gap-1.5 p-1.5',
-                  'border border-theme-border bg-theme-background',
+                  'border border-border bg-surface',
                   'transition-colors'
                 )}
               >
-                <span className="w-5 text-center text-xs font-bold text-theme-text/80 select-none shrink-0">
+                <span className="w-5 text-center text-xs font-bold text-text-secondary select-none shrink-0">
                   #{index + 1}
                 </span>
 
@@ -149,10 +149,10 @@ export function PunchSequenceEditor({
                 <Button
                   type="button"
                   className={clsx(
-                    '!h-7 !px-2 text-xs font-bold shrink-0 flex items-center justify-center gap-1 whitespace-nowrap',
+                    '!h-control-sm !px-2 text-xs font-bold shrink-0 flex items-center justify-center gap-1 whitespace-nowrap',
                     isUpper
-                      ? '!bg-theme-background !text-theme-text'
-                      : '!bg-theme-text !border-theme-text !text-theme-background'
+                      ? '!bg-control-background !text-control-text'
+                      : '!bg-control-active !border-control-active !text-control-active-text'
                   )}
                   icon={
                     <Icon
@@ -183,7 +183,7 @@ export function PunchSequenceEditor({
                 <div className="flex items-center gap-1 shrink-0">
                   <Button
                     type="button"
-                    className="!h-7 !w-7 !p-0 flex items-center justify-center text-xs"
+                    className="!h-control-sm !w-control-sm !p-0 flex items-center justify-center text-xs"
                     icon={<Icon iconName="arrowUp" />}
                     disabled={index === 0}
                     aria-label={`Move punch ${index + 1} up`}
@@ -192,7 +192,7 @@ export function PunchSequenceEditor({
                   />
                   <Button
                     type="button"
-                    className="!h-7 !w-7 !p-0 flex items-center justify-center text-xs"
+                    className="!h-control-sm !w-control-sm !p-0 flex items-center justify-center text-xs"
                     icon={<Icon iconName="arrowDown" />}
                     disabled={index === punches.length - 1}
                     aria-label={`Move punch ${index + 1} down`}
@@ -201,7 +201,7 @@ export function PunchSequenceEditor({
                   />
                   <Button
                     type="button"
-                    className="!h-7 !w-7 !p-0 flex items-center justify-center text-xs hover:!bg-red-500/20"
+                    className="!h-control-sm !w-control-sm !p-0 flex items-center justify-center text-xs hover:!bg-danger-hover"
                     icon={<Icon iconName="trash" />}
                     aria-label={`Remove punch ${index + 1}`}
                     title="Remove punch"
@@ -214,19 +214,15 @@ export function PunchSequenceEditor({
         )}
       </div>
 
-      {error && (
-        <span className="text-xs text-red-600 dark:text-red-400 font-bold">
-          {error}
-        </span>
-      )}
+      {error && <span className="text-xs text-danger font-bold">{error}</span>}
 
       {/* Add Punch Controls */}
-      <div className="flex flex-col gap-2.5 pt-2.5 border-t border-theme-border/40">
+      <div className="flex flex-col gap-2.5 pt-2.5 border-t border-border/40">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-theme-text/80">
+          <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
             + Add Punch
           </span>
-          <span className="text-[11px] text-theme-text/60">
+          <span className="text-[11px] text-text-secondary">
             Select level then punch
           </span>
         </div>
@@ -240,10 +236,10 @@ export function PunchSequenceEditor({
           <Button
             type="button"
             className={clsx(
-              '!h-8 text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap',
+              '!h-control-md text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap',
               selectedLevel === PunchLevel.UPPER
-                ? '!bg-theme-text !border-theme-text !text-theme-background'
-                : 'hover:border-theme-text'
+                ? '!bg-control-active !border-control-active !text-control-active-text'
+                : 'hover:border-border-strong'
             )}
             icon={<Icon iconName="arrowUp" className="w-3 h-3 shrink-0" />}
             iconPosition="left"
@@ -254,10 +250,10 @@ export function PunchSequenceEditor({
           <Button
             type="button"
             className={clsx(
-              '!h-8 text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap',
+              '!h-control-md text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap',
               selectedLevel === PunchLevel.LOWER
-                ? '!bg-theme-text !border-theme-text !text-theme-background'
-                : 'hover:border-theme-text'
+                ? '!bg-control-active !border-control-active !text-control-active-text'
+                : 'hover:border-border-strong'
             )}
             icon={<Icon iconName="arrowDown" className="w-3 h-3 shrink-0" />}
             iconPosition="left"
@@ -279,7 +275,7 @@ export function PunchSequenceEditor({
               <Button
                 key={type}
                 type="button"
-                className="!h-9 !px-2.5 text-xs flex items-center justify-between text-left font-sans"
+                className="!h-control-lg !px-2.5 text-xs flex items-center justify-between text-left font-sans"
                 onClick={() => handleAddPunch(type)}
                 label={`+ ${PUNCH_LABELS[type]}`}
                 icon={

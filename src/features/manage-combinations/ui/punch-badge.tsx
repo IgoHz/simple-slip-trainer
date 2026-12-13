@@ -53,8 +53,8 @@ export function PunchBadge({
         'gap-1 px-1.5 py-0.5 text-xs uppercase tracking-wider',
         'border-2 transition-colors',
         isStraight
-          ? 'border-theme-border bg-theme-background text-theme-text font-medium'
-          : 'border-theme-text bg-theme-text text-theme-background font-bold',
+          ? 'border-border bg-control-background text-control-text font-medium'
+          : 'border-control-active bg-control-active text-control-active-text font-bold',
         className
       )}
       title={`${positionLabel} (${isStraight ? 'Straight' : 'Hook'}, ${isUpper ? 'Higher/Upper' : 'Lower'})`}

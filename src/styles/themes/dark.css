@@ -1,0 +1,34 @@
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-background: var(--palette-gray-900);
+  --color-surface: var(--palette-gray-900);
+  --color-surface-secondary: var(--palette-gray-800);
+  --color-playfield: var(--palette-gray-400);
+
+  --color-header: var(--palette-gray-900);
+  --color-footer: var(--palette-gray-900);
+
+  --color-text-primary: var(--palette-gray-100);
+  --color-text-secondary: var(--palette-gray-300);
+
+  --color-border: var(--palette-gray-500);
+  --color-border-strong: var(--palette-gray-100);
+  --color-border-active: var(--palette-gray-400);
+
+  --color-accent: var(--palette-gray-100);
+  --color-accent-text: var(--palette-gray-900);
+
+  --color-control-background: var(--palette-gray-900);
+  --color-control-text: var(--palette-gray-100);
+  --color-control-hover: rgb(225 225 225 / 20%);
+  --color-control-active: var(--palette-gray-100);
+  --color-control-active-text: var(--palette-gray-900);
+
+  --color-danger: var(--palette-red-400);
+  --color-danger-hover: var(--palette-red-500-20);
+
+  --color-overlay: var(--palette-overlay-dark);
+  --color-overlay-strong: var(--palette-overlay-dark-strong);
+}

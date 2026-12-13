@@ -11,16 +11,16 @@ export default function TrainerPage() {
         className={clsx(
           'grid grid-rows-[auto_1fr_auto]',
           'h-screen supports-[height:100svh]:h-svh',
-          'border-2 border-theme-border'
+          'border-2 border-border'
         )}
       >
-        <header className="bg-theme-header">
+        <header className="bg-header">
           <Controls />
         </header>
         <main className="grid grid-rows-[subgrid]">
           <Sectors />
         </main>
-        <footer className="bg-theme-footer max-[960px]:landscape:hidden">
+        <footer className="bg-footer max-[960px]:landscape:hidden">
           <Copyright />
         </footer>
       </div>

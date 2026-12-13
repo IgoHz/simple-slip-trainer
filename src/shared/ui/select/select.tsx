@@ -230,12 +230,12 @@ export function Select<T extends string = string>({
         onClick={handleToggle}
         onKeyDown={handleKeyDown}
         className={clsx(
-          'w-full h-7 px-2 py-1',
+          'w-full h-control-sm px-2 py-1',
           'flex items-center justify-between gap-1.5',
-          'text-xs font-sans text-theme-text bg-theme-background',
-          'border-2 border-theme-border transition-colors',
-          'hover:not(:disabled):border-theme-text',
-          'focus:outline-1 focus:outline-theme-border',
+          'text-xs font-sans text-control-text bg-control-background',
+          'border-2 border-border transition-colors',
+          'hover:not(:disabled):border-border-strong',
+          'focus:outline-1 focus:outline-border',
           'disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer'
         )}
       >
@@ -264,12 +264,12 @@ export function Select<T extends string = string>({
               position: 'fixed',
               top: `${coords.top}px`,
               left: `${coords.left}px`,
-              width: `${coords.width}px`,
-              zIndex: 9999
+              width: `${coords.width}px`
             }}
             className={clsx(
+              'z-[var(--z-popover)]',
               'max-h-52 overflow-y-auto',
-              'border-2 border-theme-border bg-theme-background text-theme-text',
+              'border-2 border-border bg-control-background text-control-text',
               'shadow-2xl p-1 flex flex-col gap-0.5',
               'animate-in fade-in duration-100'
             )}
@@ -277,7 +277,7 @@ export function Select<T extends string = string>({
             {groupedOptions
               ? Object.entries(groupedOptions).map(([groupName, groupOpts]) => (
                   <div key={groupName} className="flex flex-col">
-                    <span className="text-[10px] font-bold text-theme-text/60 uppercase px-2 py-1 border-b border-theme-border/30 select-none">
+                    <span className="text-[10px] font-bold text-text-secondary uppercase px-2 py-1 border-b border-border/30 select-none">
                       {groupName}
                     </span>
                     {groupOpts.map((opt) => {
@@ -294,8 +294,8 @@ export function Select<T extends string = string>({
                             'flex items-center justify-between gap-2',
                             'transition-colors cursor-pointer',
                             isSelected
-                              ? '!bg-theme-text !text-theme-background font-bold'
-                              : 'hover:bg-theme-text/20 hover:text-theme-text'
+                              ? '!bg-control-active !text-control-active-text font-bold'
+                              : 'hover:bg-control-hover hover:text-control-text'
                           )}
                         >
                           <span className="flex items-center gap-1.5 truncate">
@@ -329,8 +329,8 @@ export function Select<T extends string = string>({
                         'flex items-center justify-between gap-2',
                         'transition-colors cursor-pointer',
                         isSelected
-                          ? '!bg-theme-text !text-theme-background font-bold'
-                          : 'hover:bg-theme-text/20 hover:text-theme-text'
+                          ? '!bg-control-active !text-control-active-text font-bold'
+                          : 'hover:bg-control-hover hover:text-control-text'
                       )}
                     >
                       <span className="flex items-center gap-1.5 truncate">

@@ -46,10 +46,10 @@ export function ConfirmationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-60 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4">
       <button
         type="button"
-        className="fixed inset-0 bg-black/60 cursor-default"
+        className="fixed inset-0 bg-overlay-strong cursor-default"
         aria-label="Close dialog backdrop"
         tabIndex={-1}
         onClick={onCancel}
@@ -60,8 +60,8 @@ export function ConfirmationModal({
         aria-labelledby="confirm-modal-title"
         aria-describedby="confirm-modal-desc"
         className={clsx(
-          'relative z-10 w-full max-w-sm',
-          'border-2 border-theme-border bg-theme-background',
+          'relative z-[var(--z-content)] w-full max-w-sm',
+          'border-2 border-border bg-surface',
           'p-4 flex flex-col gap-3',
           'shadow-xl'
         )}
@@ -74,11 +74,11 @@ export function ConfirmationModal({
         </h3>
         <p
           id="confirm-modal-desc"
-          className="text-xs text-theme-text/90 leading-relaxed"
+          className="text-xs text-text-secondary leading-relaxed"
         >
           {message}
         </p>
-        <div className="flex justify-end gap-2 pt-2 border-t border-theme-border/40">
+        <div className="flex justify-end gap-2 pt-2 border-t border-border/40">
           <Button
             ref={cancelBtnRef}
             type="button"
@@ -90,8 +90,7 @@ export function ConfirmationModal({
             type="button"
             className={clsx(
               '!px-3 !py-1 text-xs font-bold',
-              isDestructive &&
-                '!border-theme-text !bg-theme-text !text-theme-background'
+              isDestructive && '!border-accent !bg-accent !text-accent-text'
             )}
             label={confirmLabel}
             onClick={onConfirm}

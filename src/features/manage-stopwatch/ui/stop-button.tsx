@@ -9,7 +9,7 @@ export interface StopButtonProps {
 function StopButton({ disabled, onClick }: StopButtonProps) {
   return (
     <Button
-      className="min-h-7 min-w-7 [@media(pointer:coarse)]:min-h-8 [@media(pointer:coarse)]:min-w-8"
+      className="min-h-control min-w-control"
       aria-label="Stop button"
       icon={<Icon iconName="stop" />}
       disabled={disabled}

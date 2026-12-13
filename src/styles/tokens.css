@@ -1,0 +1,69 @@
+:root {
+  /* Palette — Neutral & Gray Scale */
+  --palette-gray-100: #e1e1e1;
+  --palette-gray-200: #d0d0d0;
+  --palette-gray-300: #b6b6b6;
+  --palette-gray-400: #a9a9a9;
+  --palette-gray-500: #808080;
+  --palette-gray-600: #525252;
+  --palette-gray-800: #262626;
+  --palette-gray-900: #191919;
+
+  /* Palette — Status & Overlays */
+  --palette-red-400: #f87171;
+  --palette-red-700: #b91c1c;
+  --palette-red-500-20: rgb(239 68 68 / 20%);
+  --palette-overlay-dark: rgb(0 0 0 / 50%);
+  --palette-overlay-dark-strong: rgb(0 0 0 / 60%);
+  --palette-overlay-light: rgb(30 28 22 / 35%);
+
+  /* Spacing Scale */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+
+  /* Typography */
+  --font-family-sans: var(--font-silkscreen, Arial), sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-root-coarse: 1.25rem;
+  --font-weight-normal: 400;
+  --line-height-tight: 1.25;
+
+  /* Sizing */
+  --size-control-sm: 1.75rem;
+  --size-control-md: 2rem;
+  --size-control-lg: 2.25rem;
+  --size-control: var(--size-control-sm);
+  --size-divider-height: 1.25rem;
+  --size-drawer-max-width: 26.25rem;
+
+  /* Borders & Shapes */
+  --border-width-thin: 1px;
+  --border-width-thick: 2px;
+  --radius-none: 0px;
+
+  /* Effects */
+  --shadow-pixel: 1px 1px 0 var(--color-border);
+  --transition-duration-normal: 200ms;
+  --transition-easing-default: ease-in-out;
+  --opacity-disabled: 0.6;
+
+  /* Layout & Z-index */
+  --z-content: 10;
+  --z-drawer: 50;
+  --z-modal: 60;
+  --z-popover: 9999;
+
+  /* Breakpoint references (cannot be used inside CSS @media/@container):
+     controls compact: 27rem | title: 34rem | expanded: 42rem | inline: 65rem
+     landscape compact: 960px */
+}
+
+@media (pointer: coarse) {
+  :root {
+    --size-control: var(--size-control-md);
+  }
+}

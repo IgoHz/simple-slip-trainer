@@ -7,19 +7,19 @@ import { useMemo } from 'react';
 const positionClasses: Record<SectorPosition, string> = {
   [SectorPosition.LEFT_UPPER]: clsx(
     'relative basis-1/2',
-    'border-r border-b border-theme-border'
+    'border-r border-b border-border'
   ),
   [SectorPosition.LEFT_LOWER]: clsx(
     'relative basis-1/2',
-    'border-r border-t border-theme-border'
+    'border-r border-t border-border'
   ),
   [SectorPosition.RIGHT_UPPER]: clsx(
     'relative basis-1/2',
-    'border-l border-b border-theme-border'
+    'border-l border-b border-border'
   ),
   [SectorPosition.RIGHT_LOWER]: clsx(
     'relative basis-1/2',
-    'border-l border-t border-theme-border'
+    'border-l border-t border-border'
   ),
   [SectorPosition.UPPER_LEFT_STRAIGHT]: clsx(
     'absolute top-0 left-1/4 right-1/4 bottom-[calc(50%+1px)]',

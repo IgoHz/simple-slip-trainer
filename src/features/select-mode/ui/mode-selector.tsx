@@ -47,28 +47,24 @@ export function ModeSelector({ className }: ModeSelectorProps) {
 
   return (
     <div
-      className={clsx(
-        'flex flex-wrap items-center',
-        'gap-[var(--padding-normal)]',
-        className
-      )}
+      className={clsx('flex flex-wrap items-center gap-1', className)}
       role="group"
       aria-label="Training mode"
     >
       <span className="text-sm">Mode:</span>
-      <div className="flex flex-wrap gap-[var(--padding-normal)]">
+      <div className="flex flex-wrap gap-1">
         {MODES.map(({ mode, label, ariaLabel }) => {
           const isActive = currentMode === mode;
           return (
             <Button
               key={mode}
               className={clsx(
-                'min-h-7 [@media(pointer:coarse)]:min-h-8',
-                '!px-1.5 !py-[var(--padding-normal)]',
+                'min-h-control',
+                '!px-1.5 !py-1',
                 '!text-xs !leading-4',
-                'aria-[pressed=true]:!bg-theme-text',
-                'aria-[pressed=true]:!border-theme-text',
-                'aria-[pressed=true]:!text-theme-background'
+                'aria-[pressed=true]:!bg-control-active',
+                'aria-[pressed=true]:!border-control-active',
+                'aria-[pressed=true]:!text-control-active-text'
               )}
               aria-label={ariaLabel}
               aria-pressed={isActive}

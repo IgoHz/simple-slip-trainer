@@ -54,17 +54,13 @@ export default function RateCounter({ className }: RateCounterProps) {
 
   return (
     <div
-      className={clsx(
-        'flex flex-nowrap items-center',
-        'gap-[var(--padding-normal)]',
-        className
-      )}
+      className={clsx('flex flex-nowrap items-center gap-1', className)}
       role="group"
       aria-label="Training rate"
     >
       <span className="text-sm">Rate:</span>
       <Button
-        className="min-h-7 min-w-7 [@media(pointer:coarse)]:min-h-8 [@media(pointer:coarse)]:min-w-8"
+        className="min-h-control min-w-control"
         label={`-${RATE_COUNTER_AMPLIFIER_VALUE}`}
         disabled={isPlaying || isRateLoading || rate <= RATE_COUNTER_MIN_VALUE}
         onClick={handleRateDecrementClick}
@@ -80,7 +76,7 @@ export default function RateCounter({ className }: RateCounterProps) {
         onBlur={handleRateInputBlur}
       />
       <Button
-        className="min-h-7 min-w-7 [@media(pointer:coarse)]:min-h-8 [@media(pointer:coarse)]:min-w-8"
+        className="min-h-control min-w-control"
         label={`+${RATE_COUNTER_AMPLIFIER_VALUE}`}
         disabled={isPlaying || isRateLoading}
         onClick={handleRateIncrementClick}

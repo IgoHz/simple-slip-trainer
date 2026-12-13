@@ -10,9 +10,5 @@ export default function PaddingWrapper({
   children,
   className
 }: PaddingWrapperProps) {
-  return (
-    <div className={clsx('p-[var(--padding-normal)]', className)}>
-      {children}
-    </div>
-  );
+  return <div className={clsx('p-1', className)}>{children}</div>;
 }

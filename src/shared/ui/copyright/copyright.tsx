@@ -21,7 +21,7 @@ export default function Copyright({ className }: CopyrightProps) {
         aria-label="Visit IHOR T.'s GitHub profile"
         className={clsx(
           'group relative',
-          'text-theme-text no-underline',
+          'text-text-primary no-underline',
           'opacity-60 hover:opacity-100',
           'transition-colors duration-200 ease-[ease]'
         )}

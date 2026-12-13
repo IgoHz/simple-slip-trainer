@@ -32,9 +32,9 @@ export function CombinationList({
   return (
     <div className={clsx('flex flex-col gap-3', className)}>
       {/* Top Action Bar */}
-      <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-theme-border">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-border">
         <Button
-          className="!px-3 !py-1 text-xs font-bold !bg-theme-text !border-theme-text !text-theme-background flex items-center gap-1"
+          className="!px-3 !py-1 text-xs font-bold !bg-accent !border-accent !text-accent-text flex items-center gap-1"
           icon={<Icon iconName="plus" />}
           label="New Combination"
           onClick={onCreate}
@@ -50,11 +50,11 @@ export function CombinationList({
 
       {/* Combinations List */}
       {combinations.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-8 gap-3 border-2 border-dashed border-theme-border text-center">
+        <div className="flex flex-col items-center justify-center p-8 gap-3 border-2 border-dashed border-border text-center">
           <p className="text-sm font-bold uppercase tracking-wider">
             No combinations
           </p>
-          <p className="text-xs text-theme-text/70 max-w-xs">
+          <p className="text-xs text-text-secondary max-w-xs">
             There are currently no punch combinations. You can create your own
             or restore the default presets.
           </p>
@@ -78,8 +78,8 @@ export function CombinationList({
               key={combo.id}
               className={clsx(
                 'flex flex-col gap-2 p-2.5',
-                'border-2 border-theme-border bg-theme-foreground/15',
-                'hover:border-theme-text/80 transition-colors'
+                'border-2 border-border bg-surface-secondary',
+                'hover:border-border-strong transition-colors'
               )}
             >
               <div className="flex items-start justify-between gap-2">
@@ -87,7 +87,7 @@ export function CombinationList({
                   <span className="font-bold text-xs md:text-sm tracking-wide">
                     {combo.name}
                   </span>
-                  <span className="text-[11px] text-theme-text/70">
+                  <span className="text-[11px] text-text-secondary">
                     {combo.punches.length}{' '}
                     {combo.punches.length === 1 ? 'punch' : 'punches'}
                   </span>
@@ -101,7 +101,7 @@ export function CombinationList({
                     onClick={() => onEdit(combo)}
                   />
                   <Button
-                    className="!p-1 text-xs hover:!bg-red-500/20"
+                    className="!p-1 text-xs hover:!bg-danger-hover"
                     icon={<Icon iconName="trash" />}
                     aria-label={`Delete ${combo.name}`}
                     title="Delete combination"
@@ -118,7 +118,7 @@ export function CombinationList({
                     {index < combo.punches.length - 1 && (
                       <Icon
                         iconName="arrowRight"
-                        className="w-2.5 h-2.5 text-theme-border shrink-0 select-none"
+                        className="w-2.5 h-2.5 text-border shrink-0 select-none"
                       />
                     )}
                   </div>

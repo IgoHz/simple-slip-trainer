@@ -17,10 +17,7 @@ function ExpandButton({
 }: ExpandButtonProps) {
   return (
     <Button
-      className={clsx(
-        'min-h-7 min-w-7 [@media(pointer:coarse)]:min-h-8 [@media(pointer:coarse)]:min-w-8',
-        className
-      )}
+      className={clsx('min-h-control min-w-control', className)}
       aria-label={isExpanded ? 'Collapse button' : 'Expand button'}
       aria-expanded={isExpanded}
       aria-controls={ariaControls}

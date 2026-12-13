@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Silkscreen } from 'next/font/google';
 import { THEME_STORAGE_KEY } from '@/shared/lib/theme';
-import './globals.css';
+import '@/styles/global.css';
 
 const silkscreen = Silkscreen({
   variable: '--font-silkscreen',
@@ -49,14 +49,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="dark"
+      className={silkscreen.variable}
+      suppressHydrationWarning
+    >
       <head>
         <meta name="color-scheme" content="dark light" />
         <script
           dangerouslySetInnerHTML={{ __html: themeInitializationScript }}
         />
       </head>
-      <body className={silkscreen.variable}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -6,28 +6,29 @@
 
   @media (prefers-reduced-motion: no-preference) {
     transition:
-      border-color 0.2s ease-in-out,
-      filter 0.2s ease-in-out;
+      border-color var(--transition-duration-normal)
+        var(--transition-easing-default),
+      filter var(--transition-duration-normal) var(--transition-easing-default);
   }
 
   &:focus-visible {
-    outline: 1px solid var(--theme-color-border);
+    outline: var(--border-width-thin) solid var(--color-border);
   }
 
   &:active:not(:disabled) {
-    border-color: var(--theme-color-foreground);
+    border-color: var(--color-border-active);
     filter: brightness(0.95);
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
       transform: translate(-1px, -1px);
-      box-shadow: 1px 1px 0 var(--theme-color-border);
+      box-shadow: var(--shadow-pixel);
     }
 
     &:active:hover:not(:disabled) {
