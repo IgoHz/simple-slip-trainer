@@ -29,12 +29,19 @@ export interface UsePlaybackEngineOptions {
   sequenceDelay?: SequenceDelayConfig;
 }
 
+export enum PlaybackState {
+  IDLE = 'idle',
+  PLAYING = 'playing',
+  PAUSED = 'paused'
+}
+
 export interface UsePlaybackEngineResult {
   activeSectorIndex: number | null;
   animationDuration: string | undefined;
   animationKey: number;
   currentSequence: PlaybackSequence | null;
   isDelaying: boolean;
+  playbackState: PlaybackState;
 }
 
 export function usePlaybackEngine({
@@ -102,12 +109,12 @@ export function usePlaybackEngine({
       return calculateInterSequenceDelayMs(rateRef.current, config);
     }
 
-    function playStep(step: PlaybackStep, durationMs: number) {
+    function startStep(step: PlaybackStep) {
       clearTimer();
       isDelayingRef.current = false;
       setIsDelaying(false);
       stepStartTimeRef.current = Date.now();
-      stepRemainingMsRef.current = durationMs;
+      stepRemainingMsRef.current = step.durationMs;
 
       if (step.isRest || step.sectorIndex < 0) {
         setActiveSectorIndex(null);
@@ -121,7 +128,19 @@ export function usePlaybackEngine({
 
       timerIdRef.current = setTimeout(() => {
         runEngine('timeout');
-      }, durationMs);
+      }, step.durationMs);
+    }
+
+    function resumeStep(remainingMs: number) {
+      clearTimer();
+      isDelayingRef.current = false;
+      setIsDelaying(false);
+      stepStartTimeRef.current = Date.now();
+      stepRemainingMsRef.current = remainingMs;
+
+      timerIdRef.current = setTimeout(() => {
+        runEngine('timeout');
+      }, remainingMs);
     }
 
     function startDelay(delayMs: number) {
@@ -166,7 +185,7 @@ export function usePlaybackEngine({
 
       const firstStep = result.sequence.steps[0];
       if (firstStep) {
-        playStep(firstStep, firstStep.durationMs);
+        startStep(firstStep);
       }
     }
 
@@ -188,7 +207,7 @@ export function usePlaybackEngine({
       const nextIndex = stepIndexRef.current + 1;
       if (nextIndex < seq.steps.length) {
         stepIndexRef.current = nextIndex;
-        playStep(seq.steps[nextIndex], seq.steps[nextIndex].durationMs);
+        startStep(seq.steps[nextIndex]);
       } else {
         const delayMs = getInterSequenceDelayMs();
         if (delayMs > 0) {
@@ -218,12 +237,11 @@ export function usePlaybackEngine({
 
       const seq = sequenceRef.current;
       if (seq && stepIndexRef.current < seq.steps.length) {
-        const currentStep = seq.steps[stepIndexRef.current];
-        const remaining =
-          stepRemainingMsRef.current > 0
-            ? stepRemainingMsRef.current
-            : currentStep.durationMs;
-        playStep(currentStep, remaining);
+        if (stepRemainingMsRef.current > 0) {
+          resumeStep(stepRemainingMsRef.current);
+        } else {
+          runEngine('timeout');
+        }
       } else {
         startNext();
       }
@@ -236,6 +254,7 @@ export function usePlaybackEngine({
   useEffect(() => {
     if (resetCount !== undefined && resetCount !== prevResetCountRef.current) {
       prevResetCountRef.current = resetCount;
+      prevModeRef.current = mode;
       clearTimer();
       sequenceRef.current = null;
       isDelayingRef.current = false;
@@ -246,6 +265,19 @@ export function usePlaybackEngine({
       setAnimationDuration(undefined);
       setCurrentSequence(null);
       return;
+    }
+
+    if (mode !== prevModeRef.current) {
+      prevModeRef.current = mode;
+      clearTimer();
+      sequenceRef.current = null;
+      isDelayingRef.current = false;
+      setIsDelaying(false);
+      stepIndexRef.current = 0;
+      stepRemainingMsRef.current = 0;
+      setActiveSectorIndex(null);
+      setAnimationDuration(undefined);
+      setCurrentSequence(null);
     }
 
     if (!isPlaying) {
@@ -260,41 +292,32 @@ export function usePlaybackEngine({
       return;
     }
 
-    if (mode !== prevModeRef.current) {
-      prevModeRef.current = mode;
-      clearTimer();
-      sequenceRef.current = null;
-      isDelayingRef.current = false;
-      setIsDelaying(false);
-      stepIndexRef.current = 0;
-      stepRemainingMsRef.current = 0;
-    }
-
     engine('start_or_resume');
 
     return () => {
-      clearTimer();
-      const elapsed = Date.now() - stepStartTimeRef.current;
-      stepRemainingMsRef.current = Math.max(
-        0,
-        stepRemainingMsRef.current - elapsed
-      );
+      if (timerIdRef.current !== null) {
+        clearTimer();
+        const elapsed = Date.now() - stepStartTimeRef.current;
+        stepRemainingMsRef.current = Math.max(
+          0,
+          stepRemainingMsRef.current - elapsed
+        );
+      }
     };
   }, [isPlaying, resetCount, mode]);
 
-  let displaySectorIndex: number | null = null;
-  let displayAnimationDuration: string | undefined = undefined;
-
-  if (isPlaying) {
-    displaySectorIndex = activeSectorIndex;
-    displayAnimationDuration = animationDuration;
-  }
+  const playbackState = isPlaying
+    ? PlaybackState.PLAYING
+    : activeSectorIndex !== null
+      ? PlaybackState.PAUSED
+      : PlaybackState.IDLE;
 
   return {
-    activeSectorIndex: displaySectorIndex,
-    animationDuration: displayAnimationDuration,
+    activeSectorIndex,
+    animationDuration,
     animationKey,
     currentSequence,
-    isDelaying: isPlaying && isDelaying
+    isDelaying: isPlaying && isDelaying,
+    playbackState
   };
 }

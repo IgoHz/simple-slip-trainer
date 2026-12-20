@@ -33,6 +33,53 @@ describe('Sector', () => {
     expect(container.firstChild).toHaveClass('straight-test-class');
   });
 
+  it('pauses and resumes the existing FistImage animation instance without remounting', () => {
+    const { rerender } = render(
+      <Sector
+        position={SectorPosition.LEFT_UPPER}
+        displayType={SectorDisplayType.ANIMATED}
+        animationDuration="1s"
+        animationKey={1}
+      />
+    );
+
+    const fistImage = screen.getByAltText('Fist image');
+    expect(fistImage).toHaveStyle({
+      animationDuration: '1s',
+      animationPlayState: 'running'
+    });
+
+    rerender(
+      <Sector
+        position={SectorPosition.LEFT_UPPER}
+        displayType={SectorDisplayType.PAUSED}
+        animationDuration="1s"
+        animationKey={1}
+      />
+    );
+
+    expect(screen.getByAltText('Fist image')).toBe(fistImage);
+    expect(fistImage).toHaveStyle({
+      animationDuration: '1s',
+      animationPlayState: 'paused'
+    });
+
+    rerender(
+      <Sector
+        position={SectorPosition.LEFT_UPPER}
+        displayType={SectorDisplayType.ANIMATED}
+        animationDuration="1s"
+        animationKey={1}
+      />
+    );
+
+    expect(screen.getByAltText('Fist image')).toBe(fistImage);
+    expect(fistImage).toHaveStyle({
+      animationDuration: '1s',
+      animationPlayState: 'running'
+    });
+  });
+
   it('correctly maps SectorPosition to PunchType', () => {
     expect(getPunchType(SectorPosition.LEFT_UPPER)).toBe(PunchType.LEFT_HOOK);
     expect(getPunchType(SectorPosition.LEFT_LOWER)).toBe(PunchType.LEFT_HOOK);

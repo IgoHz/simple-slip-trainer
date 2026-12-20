@@ -69,12 +69,20 @@ export default function Sector({
   className,
   animationKey
 }: SectorProps) {
-  const style = useMemo(
-    () => (animationDuration ? { animationDuration } : undefined),
-    [animationDuration]
-  );
+  const isActive = displayType !== SectorDisplayType.DEFAULT;
+  const isPaused = displayType === SectorDisplayType.PAUSED;
 
-  const isAnimated = displayType === SectorDisplayType.ANIMATED;
+  const style = useMemo(() => {
+    if (!animationDuration && !isActive) {
+      return undefined;
+    }
+    return {
+      ...(animationDuration ? { animationDuration } : {}),
+      ...(isActive
+        ? { animationPlayState: isPaused ? 'paused' : 'running' }
+        : {})
+    };
+  }, [animationDuration, isActive, isPaused]);
 
   return (
     <div className={clsx(positionClasses[position], className)}>
@@ -84,8 +92,8 @@ export default function Sector({
           'absolute top-1/2 left-1/2',
           'w-[inherit] h-4/5 portrait:w-4/5 portrait:h-[inherit]',
           'opacity-0 dark:brightness-[.7]',
-          isAnimated && styles.animated,
-          isAnimated && animationClasses[position]
+          isActive && styles.animated,
+          isActive && animationClasses[position]
         )}
         style={style}
       />

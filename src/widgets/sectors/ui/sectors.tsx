@@ -23,7 +23,7 @@ import {
 } from '@/entities/session';
 import { PaddingWrapper } from '@/shared/ui';
 import { useStoreAsync } from '@/shared/lib';
-import { usePlaybackEngine } from '../lib/use-playback-engine';
+import { PlaybackState, usePlaybackEngine } from '../lib/use-playback-engine';
 
 export interface SectorsProps {
   className?: string;
@@ -43,7 +43,7 @@ export default function Sectors({ className }: SectorsProps) {
   const sequenceDelay =
     sequenceDelays?.[mode] ?? DEFAULT_MODE_SEQUENCE_DELAYS[mode];
 
-  const { activeSectorIndex, animationDuration, animationKey } =
+  const { activeSectorIndex, animationDuration, animationKey, playbackState } =
     usePlaybackEngine({
       isPlaying,
       rate,
@@ -54,10 +54,12 @@ export default function Sectors({ className }: SectorsProps) {
     });
 
   function getDisplayType(index: number): SectorDisplayType {
-    if (isPlaying && activeSectorIndex === index) {
-      return SectorDisplayType.ANIMATED;
+    if (activeSectorIndex !== index) {
+      return SectorDisplayType.DEFAULT;
     }
-    return SectorDisplayType.DEFAULT;
+    return playbackState === PlaybackState.PAUSED
+      ? SectorDisplayType.PAUSED
+      : SectorDisplayType.ANIMATED;
   }
 
   return (

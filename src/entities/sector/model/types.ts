@@ -62,7 +62,8 @@ export const PUNCH_TYPE_TO_POSITIONS: Record<
 
 export enum SectorDisplayType {
   DEFAULT = 'default',
-  ANIMATED = 'animated'
+  ANIMATED = 'animated',
+  PAUSED = 'paused'
 }
 
 export interface ISectorManager {

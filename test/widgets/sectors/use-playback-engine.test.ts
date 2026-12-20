@@ -1,5 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
-import { usePlaybackEngine } from '@/widgets/sectors/lib/use-playback-engine';
+import {
+  PlaybackState,
+  usePlaybackEngine
+} from '@/widgets/sectors/lib/use-playback-engine';
 import { TrainingMode } from '@/entities/session';
 import { PunchCombination } from '@/entities/combination';
 import {
@@ -115,26 +118,40 @@ describe('usePlaybackEngine', () => {
     );
 
     const firstSector = result.current.activeSectorIndex;
+    const initialKey = result.current.animationKey;
+    const initialSeq = result.current.currentSequence;
     expect(firstSector).not.toBeNull();
+    expect(result.current.playbackState).toBe(PlaybackState.PLAYING);
 
     // 200ms into the first 600ms punch
     act(() => {
       vi.advanceTimersByTime(200);
     });
 
-    // Pause
+    // Pause: active punch remains visible and animation instance/key is preserved
     rerender({ isPlaying: false });
-    expect(result.current.activeSectorIndex).toBeNull();
+    expect(result.current.activeSectorIndex).toBe(firstSector);
+    expect(result.current.animationDuration).toBe('0.3s');
+    expect(result.current.animationKey).toBe(initialKey);
+    expect(result.current.currentSequence).toBe(initialSeq);
+    expect(result.current.playbackState).toBe(PlaybackState.PAUSED);
+    expect(vi.getTimerCount()).toBe(0);
 
     // Advancing timers while paused should do nothing
     act(() => {
       vi.advanceTimersByTime(1000);
     });
-    expect(result.current.activeSectorIndex).toBeNull();
+    expect(result.current.activeSectorIndex).toBe(firstSector);
+    expect(result.current.animationKey).toBe(initialKey);
+    expect(result.current.playbackState).toBe(PlaybackState.PAUSED);
 
-    // Resume
+    // Resume: continues exact same animation instance without incrementing animationKey
     rerender({ isPlaying: true });
     expect(result.current.activeSectorIndex).toBe(firstSector);
+    expect(result.current.animationDuration).toBe('0.3s');
+    expect(result.current.animationKey).toBe(initialKey);
+    expect(result.current.playbackState).toBe(PlaybackState.PLAYING);
+    expect(vi.getTimerCount()).toBe(1);
 
     // Remaining time in punch 1 was 400ms (600 - 200).
     // Advancing 390ms should still be in punch 1:
@@ -142,12 +159,14 @@ describe('usePlaybackEngine', () => {
       vi.advanceTimersByTime(390);
     });
     expect(result.current.activeSectorIndex).toBe(firstSector);
+    expect(result.current.animationKey).toBe(initialKey);
 
     // Advancing another 20ms should complete punch 1 and transition to punch 2
     act(() => {
       vi.advanceTimersByTime(20);
     });
     expect(result.current.activeSectorIndex).not.toBeNull();
+    expect(result.current.animationKey).toBe(initialKey + 1);
   });
 
   it('cancels pending playback and clears sequence state on reset', () => {
@@ -246,6 +265,7 @@ describe('usePlaybackEngine', () => {
     );
 
     const initialSector = result.current.activeSectorIndex;
+    const initialKey = result.current.animationKey;
     expect(initialSector).not.toBeNull();
 
     // Advance slightly
@@ -253,18 +273,30 @@ describe('usePlaybackEngine', () => {
       vi.advanceTimersByTime(50);
     });
 
-    // Rapid pause-resume cycles
+    // Rapid pause-resume cycles preserve exact punch & animationKey without duplicate timers
     rerender({ isPlaying: false });
-    expect(result.current.activeSectorIndex).toBeNull();
+    expect(result.current.activeSectorIndex).toBe(initialSector);
+    expect(result.current.animationKey).toBe(initialKey);
+    expect(result.current.playbackState).toBe(PlaybackState.PAUSED);
+    expect(vi.getTimerCount()).toBe(0);
 
     rerender({ isPlaying: true });
     expect(result.current.activeSectorIndex).toBe(initialSector);
+    expect(result.current.animationKey).toBe(initialKey);
+    expect(result.current.playbackState).toBe(PlaybackState.PLAYING);
+    expect(vi.getTimerCount()).toBe(1);
 
     rerender({ isPlaying: false });
-    expect(result.current.activeSectorIndex).toBeNull();
+    expect(result.current.activeSectorIndex).toBe(initialSector);
+    expect(result.current.animationKey).toBe(initialKey);
+    expect(result.current.playbackState).toBe(PlaybackState.PAUSED);
+    expect(vi.getTimerCount()).toBe(0);
 
     rerender({ isPlaying: true });
     expect(result.current.activeSectorIndex).toBe(initialSector);
+    expect(result.current.animationKey).toBe(initialKey);
+    expect(result.current.playbackState).toBe(PlaybackState.PLAYING);
+    expect(vi.getTimerCount()).toBe(1);
 
     // Advance remaining time (~550ms)
     act(() => {
@@ -273,6 +305,7 @@ describe('usePlaybackEngine', () => {
 
     // Should transition to step 2
     expect(result.current.activeSectorIndex).not.toBeNull();
+    expect(result.current.animationKey).toBe(initialKey + 1);
   });
 
   it('starts a fresh sequence after reset when playback resumes', () => {
@@ -719,6 +752,239 @@ describe('usePlaybackEngine', () => {
       vi.advanceTimersByTime(500);
     });
     expect(result.current.isDelaying).toBe(false);
+    expect(result.current.activeSectorIndex).not.toBeNull();
+  });
+
+  it('preserves punch order and exact animation instances across pause/resume in a multi-punch combination', () => {
+    const orderedCombo: PunchCombination = {
+      id: 'ordered-1-2-3',
+      name: 'Ordered 1-2-3',
+      punches: [
+        SectorPosition.UPPER_LEFT_STRAIGHT,
+        SectorPosition.UPPER_RIGHT_STRAIGHT,
+        SectorPosition.LEFT_LOWER
+      ],
+      intervalMs: 500
+    };
+
+    const s1 = sectorPositionsConfig.indexOf(
+      SectorPosition.UPPER_LEFT_STRAIGHT
+    );
+    const s2 = sectorPositionsConfig.indexOf(
+      SectorPosition.UPPER_RIGHT_STRAIGHT
+    );
+    const s3 = sectorPositionsConfig.indexOf(SectorPosition.LEFT_LOWER);
+
+    const { result, rerender } = renderHook(
+      ({ isPlaying }) =>
+        usePlaybackEngine({
+          isPlaying,
+          rate: 60,
+          mode: TrainingMode.COMBINATIONS,
+          combinations: [orderedCombo],
+          sequenceDelay: {
+            strategy: 'fixed',
+            fixedDelayMs: 800,
+            adaptiveMultiplier: 1
+          }
+        }),
+      { initialProps: { isPlaying: true } }
+    );
+
+    // Step 1 active
+    expect(result.current.activeSectorIndex).toBe(s1);
+    const key1 = result.current.animationKey;
+
+    // Pause 200ms into step 1 (300ms remaining)
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    rerender({ isPlaying: false });
+    expect(result.current.activeSectorIndex).toBe(s1);
+    expect(result.current.animationKey).toBe(key1);
+    expect(result.current.playbackState).toBe(PlaybackState.PAUSED);
+
+    // Resume and complete step 1
+    rerender({ isPlaying: true });
+    expect(result.current.activeSectorIndex).toBe(s1);
+    expect(result.current.animationKey).toBe(key1);
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    // Step 2 active
+    expect(result.current.activeSectorIndex).toBe(s2);
+    const key2 = result.current.animationKey;
+    expect(key2).toBe(key1 + 1);
+
+    // Pause 100ms into step 2 (400ms remaining)
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    rerender({ isPlaying: false });
+    expect(result.current.activeSectorIndex).toBe(s2);
+    expect(result.current.animationKey).toBe(key2);
+
+    // Wait 2s while paused
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(result.current.activeSectorIndex).toBe(s2);
+
+    // Resume and finish step 2
+    rerender({ isPlaying: true });
+    act(() => {
+      vi.advanceTimersByTime(390);
+    });
+    expect(result.current.activeSectorIndex).toBe(s2);
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+
+    // Step 3 active
+    expect(result.current.activeSectorIndex).toBe(s3);
+    expect(result.current.animationKey).toBe(key2 + 1);
+
+    // Finish step 3 -> enters inter-sequence delay
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(result.current.isDelaying).toBe(true);
+    expect(result.current.activeSectorIndex).toBeNull();
+  });
+
+  it('preserves active single punch during pause/resume in RANDOM_SINGLES mode and supports pause right after start', () => {
+    const { result, rerender } = renderHook(
+      ({ isPlaying }) =>
+        usePlaybackEngine({
+          isPlaying,
+          rate: 60, // 2000ms cadence
+          mode: TrainingMode.RANDOM_SINGLES,
+          sequenceDelay: {
+            strategy: 'fixed',
+            fixedDelayMs: 500,
+            adaptiveMultiplier: 1
+          }
+        }),
+      { initialProps: { isPlaying: true } }
+    );
+
+    const activeSector = result.current.activeSectorIndex;
+    const activeKey = result.current.animationKey;
+    const seqId = result.current.currentSequence?.id;
+    expect(activeSector).not.toBeNull();
+    expect(result.current.animationDuration).toBe('1s');
+
+    // Pause immediately (0ms elapsed)
+    rerender({ isPlaying: false });
+    expect(result.current.activeSectorIndex).toBe(activeSector);
+    expect(result.current.animationDuration).toBe('1s');
+    expect(result.current.animationKey).toBe(activeKey);
+    expect(result.current.playbackState).toBe(PlaybackState.PAUSED);
+
+    // Resume and advance 800ms (40% of 2000ms)
+    rerender({ isPlaying: true });
+    act(() => {
+      vi.advanceTimersByTime(800);
+    });
+
+    // Pause at 40%
+    rerender({ isPlaying: false });
+    expect(result.current.activeSectorIndex).toBe(activeSector);
+    expect(result.current.animationKey).toBe(activeKey);
+    expect(result.current.currentSequence?.id).toBe(seqId);
+
+    // Resume and advance remaining 1200ms
+    rerender({ isPlaying: true });
+    act(() => {
+      vi.advanceTimersByTime(1190);
+    });
+    expect(result.current.activeSectorIndex).toBe(activeSector);
+    expect(result.current.animationKey).toBe(activeKey);
+
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(result.current.isDelaying).toBe(true);
+    expect(result.current.activeSectorIndex).toBeNull();
+  });
+
+  it('clears paused punch state on reset while paused and on mode change while paused', () => {
+    const { result, rerender } = renderHook(
+      ({ isPlaying, resetCount, mode }) =>
+        usePlaybackEngine({
+          isPlaying,
+          rate: 60,
+          mode,
+          resetCount,
+          combinations: [testCombo]
+        }),
+      {
+        initialProps: {
+          isPlaying: true,
+          resetCount: 0,
+          mode: TrainingMode.COMBINATIONS
+        }
+      }
+    );
+
+    const firstSector = result.current.activeSectorIndex;
+    expect(firstSector).not.toBeNull();
+
+    // Pause during active punch
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    rerender({
+      isPlaying: false,
+      resetCount: 0,
+      mode: TrainingMode.COMBINATIONS
+    });
+    expect(result.current.activeSectorIndex).toBe(firstSector);
+    expect(result.current.playbackState).toBe(PlaybackState.PAUSED);
+
+    // Reset while paused
+    rerender({
+      isPlaying: false,
+      resetCount: 1,
+      mode: TrainingMode.COMBINATIONS
+    });
+    expect(result.current.activeSectorIndex).toBeNull();
+    expect(result.current.animationDuration).toBeUndefined();
+    expect(result.current.currentSequence).toBeNull();
+    expect(result.current.playbackState).toBe(PlaybackState.IDLE);
+    expect(vi.getTimerCount()).toBe(0);
+
+    // Start again, pause, then change mode while paused
+    rerender({
+      isPlaying: true,
+      resetCount: 1,
+      mode: TrainingMode.COMBINATIONS
+    });
+    expect(result.current.activeSectorIndex).not.toBeNull();
+
+    rerender({
+      isPlaying: false,
+      resetCount: 1,
+      mode: TrainingMode.COMBINATIONS
+    });
+    expect(result.current.playbackState).toBe(PlaybackState.PAUSED);
+
+    rerender({
+      isPlaying: false,
+      resetCount: 1,
+      mode: TrainingMode.RANDOM_SINGLES
+    });
+    expect(result.current.activeSectorIndex).toBeNull();
+    expect(result.current.currentSequence).toBeNull();
+    expect(result.current.playbackState).toBe(PlaybackState.IDLE);
+
+    rerender({
+      isPlaying: true,
+      resetCount: 1,
+      mode: TrainingMode.RANDOM_SINGLES
+    });
+    expect(result.current.currentSequence?.type).toBe('single');
     expect(result.current.activeSectorIndex).not.toBeNull();
   });
 });
