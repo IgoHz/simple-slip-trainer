@@ -36,3 +36,31 @@ export type {
   SelectSequenceParams,
   SelectSequenceResult
 } from './lib/sequence-selector';
+
+export {
+  COMBINATION_LIMITS,
+  isPlainObject,
+  isValidCombinationPunch,
+  getCombinationValidationIssues,
+  normalizeCombination
+} from './lib/validation';
+
+export {
+  COMBINATIONS_EXPORT_FORMAT,
+  COMBINATIONS_EXPORT_VERSION,
+  createExportFilename,
+  buildCombinationsExport,
+  serializeCombinationsExport,
+  parseCombinationsImport,
+  planCombinationImport
+} from './lib/combination-io';
+export type {
+  CombinationsExport,
+  CombinationsExportV1,
+  ImportStrategy,
+  InvalidCombinationEntry,
+  ParsedCombinationsImport,
+  ImportIdConflict,
+  ImportNameConflict,
+  ImportPlan
+} from './lib/combination-io';

@@ -17,6 +17,9 @@ import {
   PlaybackStep,
   PunchCombination
 } from '../model/types';
+import { validateCombination } from './validation';
+
+export { validateCombination };
 
 export interface SelectSequenceParams {
   mode: TrainingMode;
@@ -32,30 +35,6 @@ export interface SelectSequenceResult {
   sequence: PlaybackSequence;
   nextIndex: number;
   nextRepeatCount: number;
-}
-
-export function validateCombination(combo: unknown): combo is PunchCombination {
-  if (!combo || typeof combo !== 'object') {
-    return false;
-  }
-  const candidate = combo as Record<string, unknown>;
-  if (
-    typeof candidate.id !== 'string' ||
-    candidate.id.trim() === '' ||
-    typeof candidate.name !== 'string' ||
-    candidate.name.trim() === '' ||
-    !Array.isArray(candidate.punches) ||
-    candidate.punches.length === 0
-  ) {
-    return false;
-  }
-  const validSectors = Object.values(SectorPosition) as string[];
-  const validPunchTypes = Object.values(PunchType) as string[];
-  return candidate.punches.every(
-    (p) =>
-      typeof p === 'string' &&
-      (validSectors.includes(p) || validPunchTypes.includes(p))
-  );
 }
 
 export function resolveSectorIndexForPunch(

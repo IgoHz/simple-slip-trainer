@@ -23,7 +23,9 @@ describe('Icon', () => {
     'hookRight',
     'reset',
     'sun',
-    'moon'
+    'moon',
+    'upload',
+    'download'
   ];
 
   it.each(allIcons)('renders %s icon as crispEdges SVG', (iconName) => {

@@ -21,7 +21,9 @@ const iconStrategies = {
   hookRight: hookRightStrategy,
   reset: resetStrategy,
   sun: sunStrategy,
-  moon: moonStrategy
+  moon: moonStrategy,
+  upload: uploadStrategy,
+  download: downloadStrategy
 } as const;
 
 export type IconName = keyof typeof iconStrategies;
@@ -285,6 +287,36 @@ function moonStrategy() {
       <rect x="10" y="3" width="2" height="2" />
       <rect x="12" y="5" width="2" height="6" />
       <rect x="10" y="11" width="2" height="2" />
+    </>
+  );
+}
+
+function uploadStrategy() {
+  return (
+    <>
+      <rect x="7" y="2" width="2" height="2" />
+      <rect x="5" y="4" width="6" height="2" />
+      <rect x="3" y="6" width="2" height="2" />
+      <rect x="11" y="6" width="2" height="2" />
+      <rect x="7" y="6" width="2" height="5" />
+      <rect x="2" y="10" width="2" height="4" />
+      <rect x="12" y="10" width="2" height="4" />
+      <rect x="2" y="12" width="12" height="2" />
+    </>
+  );
+}
+
+function downloadStrategy() {
+  return (
+    <>
+      <rect x="7" y="2" width="2" height="5" />
+      <rect x="3" y="5" width="2" height="2" />
+      <rect x="11" y="5" width="2" height="2" />
+      <rect x="5" y="7" width="6" height="2" />
+      <rect x="7" y="9" width="2" height="2" />
+      <rect x="2" y="10" width="2" height="4" />
+      <rect x="12" y="10" width="2" height="4" />
+      <rect x="2" y="12" width="12" height="2" />
     </>
   );
 }

@@ -1,11 +1,16 @@
 'use client';
 
-import { memo, useState } from 'react';
+import { ChangeEvent, memo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { PunchCombination } from '@/entities/combination';
 import { Button, Icon } from '@/shared/ui';
 import ConfirmationModal from './confirmation-modal';
 import PunchBadge from './punch-badge';
+
+export interface CombinationStatusNotice {
+  type: 'info' | 'error';
+  message: string;
+}
 
 export interface CombinationListProps {
   combinations: PunchCombination[];
@@ -13,6 +18,11 @@ export interface CombinationListProps {
   onEdit: (combination: PunchCombination) => void;
   onDelete: (id: string) => void;
   onResetDefaults: () => void;
+  onExport?: () => void;
+  onImportFile?: (file: File) => void;
+  isImporting?: boolean;
+  statusNotice?: CombinationStatusNotice | null;
+  onDismissNotice?: () => void;
   className?: string;
 }
 
@@ -22,31 +32,114 @@ export function CombinationList({
   onEdit,
   onDelete,
   onResetDefaults,
+  onExport,
+  onImportFile,
+  isImporting = false,
+  statusNotice,
+  onDismissNotice,
   className
 }: CombinationListProps) {
   const [deletingCombo, setDeletingCombo] = useState<PunchCombination | null>(
     null
   );
   const [showResetModal, setShowResetModal] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Reset value so re-selecting the same file still triggers onChange
+    event.target.value = '';
+    if (file && onImportFile) {
+      onImportFile(file);
+    }
+  };
+
+  const showPortabilityBar = Boolean(onExport || onImportFile);
 
   return (
     <div className={clsx('flex flex-col gap-3', className)}>
       {/* Top Action Bar */}
-      <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-border">
-        <Button
-          className="!px-3 !py-1 text-xs font-bold !bg-accent !border-accent !text-accent-text flex items-center gap-1"
-          icon={<Icon iconName="plus" />}
-          label="New Combination"
-          onClick={onCreate}
-        />
-        <Button
-          className="!px-2 !py-1 text-xs flex items-center gap-1"
-          icon={<Icon iconName="reset" />}
-          label="Defaults"
-          title="Reset combinations to defaults"
-          onClick={() => setShowResetModal(true)}
-        />
+      <div className="flex flex-col gap-2 pb-2 border-b-2 border-border">
+        <div className="flex items-center justify-between gap-2">
+          <Button
+            className="!px-3 !py-1 text-xs font-bold !bg-accent !border-accent !text-accent-text flex items-center gap-1"
+            icon={<Icon iconName="plus" />}
+            label="New Combination"
+            onClick={onCreate}
+          />
+          <Button
+            className="!px-2 !py-1 text-xs flex items-center gap-1"
+            icon={<Icon iconName="reset" />}
+            label="Defaults"
+            title="Reset combinations to defaults"
+            onClick={() => setShowResetModal(true)}
+          />
+        </div>
+
+        {showPortabilityBar && (
+          <div className="grid grid-cols-2 gap-2">
+            {onImportFile && (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="sr-only"
+                  aria-label="Import combinations JSON file"
+                  tabIndex={-1}
+                  onChange={handleFileChange}
+                />
+                <Button
+                  className="!px-2 !py-1 text-xs flex items-center justify-center gap-1"
+                  icon={<Icon iconName="upload" className="w-3 h-3 shrink-0" />}
+                  iconPosition="left"
+                  label={isImporting ? 'Reading...' : 'Import JSON'}
+                  disabled={isImporting}
+                  title="Import combinations from a JSON file"
+                  onClick={handleImportClick}
+                />
+              </>
+            )}
+            {onExport && (
+              <Button
+                className="!px-2 !py-1 text-xs flex items-center justify-center gap-1"
+                icon={<Icon iconName="download" className="w-3 h-3 shrink-0" />}
+                iconPosition="left"
+                label="Export JSON"
+                title="Export all combinations to a JSON file"
+                onClick={onExport}
+              />
+            )}
+          </div>
+        )}
       </div>
+
+      {statusNotice && (
+        <div
+          role={statusNotice.type === 'error' ? 'alert' : 'status'}
+          className={clsx(
+            'flex items-start justify-between gap-2 p-2 border-2 text-xs leading-snug',
+            statusNotice.type === 'error'
+              ? 'border-danger bg-danger-hover text-text-primary'
+              : 'border-border bg-surface-secondary text-text-primary'
+          )}
+        >
+          <span className="break-words min-w-0">{statusNotice.message}</span>
+          {onDismissNotice && (
+            <Button
+              type="button"
+              className="!p-0.5 text-[10px] shrink-0"
+              icon={<Icon iconName="close" className="w-2.5 h-2.5" />}
+              aria-label="Dismiss notification"
+              onClick={onDismissNotice}
+            />
+          )}
+        </div>
+      )}
 
       {/* Combinations List */}
       {combinations.length === 0 ? (
