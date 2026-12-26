@@ -1,15 +1,6 @@
 import { PunchType, SectorPosition } from '@/entities/sector';
+import { COMBINATION_LIMITS } from '../config/limits';
 import { CombinationPunch, PunchCombination } from '../model/types';
-
-export const COMBINATION_LIMITS = {
-  MAX_ID_LENGTH: 100,
-  MAX_NAME_LENGTH: 100,
-  MAX_DESCRIPTION_LENGTH: 200,
-  MAX_PUNCHES_LENGTH: 50,
-  MAX_INTERVAL_MS: 60_000,
-  MAX_IMPORT_FILE_SIZE_BYTES: 1024 * 1024, // 1 MB
-  MAX_IMPORT_COMBINATIONS_COUNT: 200
-} as const;
 
 const VALID_SECTOR_VALUES = new Set<string>(Object.values(SectorPosition));
 const VALID_PUNCH_TYPE_VALUES = new Set<string>(Object.values(PunchType));

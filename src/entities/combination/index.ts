@@ -6,11 +6,9 @@ export type {
   CombinationState
 } from './model/types';
 
-export {
-  useCombinationStore,
-  generateCombinationId,
-  createCombinationStorage
-} from './model/store';
+export { useCombinationStore, createCombinationStorage } from './model/store';
+
+export { generateCombinationId } from './lib/id';
 
 export {
   combinationsSelector,
@@ -37,8 +35,9 @@ export type {
   SelectSequenceResult
 } from './lib/sequence-selector';
 
+export { COMBINATION_LIMITS } from './config/limits';
+
 export {
-  COMBINATION_LIMITS,
   isPlainObject,
   isValidCombinationPunch,
   getCombinationValidationIssues,
@@ -47,7 +46,10 @@ export {
 
 export {
   COMBINATIONS_EXPORT_FORMAT,
-  COMBINATIONS_EXPORT_VERSION,
+  COMBINATIONS_EXPORT_VERSION
+} from './config/export';
+
+export {
   createExportFilename,
   buildCombinationsExport,
   serializeCombinationsExport,

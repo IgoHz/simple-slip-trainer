@@ -62,4 +62,12 @@ describe('useInterval', () => {
     });
     expect(screen.getByTestId('count')).toHaveTextContent('1'); // should not increment
   });
+
+  it('clears interval on unmount', () => {
+    const { unmount } = render(<TestComponent isRunning={true} delay={1000} />);
+    expect(vi.getTimerCount()).toBe(1);
+
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

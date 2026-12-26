@@ -1,14 +1,15 @@
-import { generateCombinationId } from '../model/store';
-import { PunchCombination } from '../model/types';
 import {
-  COMBINATION_LIMITS,
+  COMBINATIONS_EXPORT_FORMAT,
+  COMBINATIONS_EXPORT_VERSION
+} from '../config/export';
+import { COMBINATION_LIMITS } from '../config/limits';
+import { PunchCombination } from '../model/types';
+import { generateCombinationId } from './id';
+import {
   getCombinationValidationIssues,
   isPlainObject,
   normalizeCombination
 } from './validation';
-
-export const COMBINATIONS_EXPORT_FORMAT = 'boxing-slip-trainer-combos' as const;
-export const COMBINATIONS_EXPORT_VERSION = 1 as const;
 
 export interface CombinationsExportV1 {
   format: typeof COMBINATIONS_EXPORT_FORMAT;

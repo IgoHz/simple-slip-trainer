@@ -1,33 +1,8 @@
 import { CombinationPunch } from '@/entities/combination';
 import { PunchType, SectorPosition, toPunchType } from '@/entities/sector';
+import { PunchLevel } from '../model/types';
 
 export { toPunchType };
-
-export enum PunchLevel {
-  UPPER = 'upper',
-  LOWER = 'lower'
-}
-
-export const ALL_PUNCH_TYPES: readonly PunchType[] = [
-  PunchType.LEFT_STRAIGHT,
-  PunchType.RIGHT_STRAIGHT,
-  PunchType.LEFT_HOOK,
-  PunchType.RIGHT_HOOK
-];
-
-export const PUNCH_LABELS: Record<PunchType, string> = {
-  [PunchType.LEFT_STRAIGHT]: 'Left Straight',
-  [PunchType.RIGHT_STRAIGHT]: 'Right Straight',
-  [PunchType.LEFT_HOOK]: 'Left Hook',
-  [PunchType.RIGHT_HOOK]: 'Right Hook'
-};
-
-export const PUNCH_SHORT_LABELS: Record<PunchType, string> = {
-  [PunchType.LEFT_STRAIGHT]: 'LS',
-  [PunchType.RIGHT_STRAIGHT]: 'RS',
-  [PunchType.LEFT_HOOK]: 'LH',
-  [PunchType.RIGHT_HOOK]: 'RH'
-};
 
 export function isStraightPunch(punchType: PunchType): boolean {
   return (
@@ -100,32 +75,56 @@ export function togglePunchLevel(punch: CombinationPunch): SectorPosition {
   return getSectorPosition(punchType, nextLevel);
 }
 
-export const HIGH_PUNCH_POSITIONS: readonly SectorPosition[] = [
-  SectorPosition.UPPER_LEFT_STRAIGHT,
-  SectorPosition.UPPER_RIGHT_STRAIGHT,
-  SectorPosition.LEFT_UPPER,
-  SectorPosition.RIGHT_UPPER
-];
+export function appendPunch(
+  punches: readonly CombinationPunch[],
+  punchType: PunchType,
+  level: PunchLevel
+): CombinationPunch[] {
+  return [...punches, getSectorPosition(punchType, level)];
+}
 
-export const LOW_PUNCH_POSITIONS: readonly SectorPosition[] = [
-  SectorPosition.LOWER_LEFT_STRAIGHT,
-  SectorPosition.LOWER_RIGHT_STRAIGHT,
-  SectorPosition.LEFT_LOWER,
-  SectorPosition.RIGHT_LOWER
-];
+export function updatePunchAt(
+  punches: readonly CombinationPunch[],
+  index: number,
+  position: SectorPosition
+): CombinationPunch[] {
+  const updated = [...punches];
+  updated[index] = position;
+  return updated;
+}
 
-export const ALL_PUNCH_POSITIONS: readonly SectorPosition[] = [
-  ...HIGH_PUNCH_POSITIONS,
-  ...LOW_PUNCH_POSITIONS
-];
+export function togglePunchLevelAt(
+  punches: readonly CombinationPunch[],
+  index: number
+): CombinationPunch[] {
+  const updated = [...punches];
+  updated[index] = togglePunchLevel(updated[index]);
+  return updated;
+}
 
-export const PUNCH_POSITION_LABELS: Record<SectorPosition, string> = {
-  [SectorPosition.UPPER_LEFT_STRAIGHT]: 'Upper Left Straight',
-  [SectorPosition.UPPER_RIGHT_STRAIGHT]: 'Upper Right Straight',
-  [SectorPosition.LEFT_UPPER]: 'Upper Left Hook',
-  [SectorPosition.RIGHT_UPPER]: 'Upper Right Hook',
-  [SectorPosition.LOWER_LEFT_STRAIGHT]: 'Lower Left Straight',
-  [SectorPosition.LOWER_RIGHT_STRAIGHT]: 'Lower Right Straight',
-  [SectorPosition.LEFT_LOWER]: 'Lower Left Hook',
-  [SectorPosition.RIGHT_LOWER]: 'Lower Right Hook'
-};
+export function removePunchAt(
+  punches: readonly CombinationPunch[],
+  index: number
+): CombinationPunch[] {
+  return punches.filter((_, i) => i !== index);
+}
+
+export function movePunch(
+  punches: readonly CombinationPunch[],
+  fromIndex: number,
+  toIndex: number
+): CombinationPunch[] {
+  if (
+    fromIndex < 0 ||
+    fromIndex >= punches.length ||
+    toIndex < 0 ||
+    toIndex >= punches.length ||
+    fromIndex === toIndex
+  ) {
+    return [...punches];
+  }
+  const updated = [...punches];
+  const [item] = updated.splice(fromIndex, 1);
+  updated.splice(toIndex, 0, item);
+  return updated;
+}

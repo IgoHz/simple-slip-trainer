@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useRef } from 'react';
 import clsx from 'clsx';
+import { useEscapeKey } from '@/shared/lib';
 import { Button } from '@/shared/ui';
 
 export interface ConfirmationModalProps {
@@ -31,17 +32,9 @@ export function ConfirmationModal({
     if (!isOpen) return;
 
     cancelBtnRef.current?.focus();
+  }, [isOpen]);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onCancel();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onCancel]);
+  useEscapeKey(isOpen, onCancel);
 
   if (!isOpen) return null;
 

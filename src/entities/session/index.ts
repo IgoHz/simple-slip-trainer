@@ -27,6 +27,8 @@ export type {
   State
 } from './model/types';
 
+export { TRAINING_MODE_LABELS } from './config/mode';
+
 export {
   RATE_COUNTER_MIN_VALUE,
   RATE_COUNTER_AMPLIFIER_VALUE

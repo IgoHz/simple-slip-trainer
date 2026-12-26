@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import clsx from 'clsx';
 import { Button, Icon } from '@/shared/ui';
-import { useTheme } from '@/app/theme-provider';
+import { useTheme } from '@/shared/lib';
 
 export interface ThemeToggleProps {
   className?: string;

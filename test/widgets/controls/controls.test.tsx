@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Controls } from '@/widgets/controls';
-import { ThemeProvider } from '@/app/theme-provider';
+import { ThemeProvider } from '@/shared/lib';
 
 function renderControls() {
   return render(

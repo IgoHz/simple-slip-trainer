@@ -5,13 +5,12 @@ import {
   memo,
   ReactNode,
   useCallback,
-  useEffect,
   useId,
-  useRef,
-  useState
+  useRef
 } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
+import { PopoverCoords, usePopover } from '@/shared/lib';
 import { Icon } from '../icon';
 
 export interface SelectOption<T extends string = string> {
@@ -40,110 +39,49 @@ export function Select<T extends string = string>({
   disabled = false,
   'aria-label': ariaLabel
 }: SelectProps<T>) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [coords, setCoords] = useState<{
-    top: number;
-    left: number;
-    width: number;
-  } | null>(null);
-
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const listboxRef = useRef<HTMLDivElement | null>(null);
   const listboxId = useId();
 
   const selectedOption = options.find((opt) => opt.value === value);
 
-  const calculateCoords = useCallback(() => {
-    if (!triggerRef.current) return null;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const popoverHeight = 220;
+  const calculateCoords = useCallback(
+    (triggerEl: HTMLElement): PopoverCoords => {
+      const rect = triggerEl.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const popoverHeight = 220;
 
-    const showAbove = spaceBelow < popoverHeight && rect.top > spaceBelow;
-    const top = showAbove
-      ? Math.max(8, rect.top - popoverHeight - 4)
-      : rect.bottom + 4;
+      const showAbove = spaceBelow < popoverHeight && rect.top > spaceBelow;
+      const top = showAbove
+        ? Math.max(8, rect.top - popoverHeight - 4)
+        : rect.bottom + 4;
 
-    const minWidth = Math.max(rect.width, 210);
-    let left = rect.left;
-    if (left + minWidth > window.innerWidth - 8) {
-      left = Math.max(8, window.innerWidth - minWidth - 8);
-    }
-
-    return {
-      top,
-      left,
-      width: minWidth
-    };
-  }, []);
-
-  const updatePosition = useCallback(() => {
-    const nextCoords = calculateCoords();
-    if (nextCoords) {
-      setCoords(nextCoords);
-    }
-  }, [calculateCoords]);
-
-  const handleToggle = useCallback(() => {
-    if (disabled) return;
-    setIsOpen((prev) => {
-      const next = !prev;
-      if (next) {
-        setCoords(calculateCoords());
-      } else {
-        setCoords(null);
+      const minWidth = Math.max(rect.width, 210);
+      let left = rect.left;
+      if (left + minWidth > window.innerWidth - 8) {
+        left = Math.max(8, window.innerWidth - minWidth - 8);
       }
-      return next;
-    });
-  }, [disabled, calculateCoords]);
 
-  // Update position and handle scroll/resize
-  useEffect(() => {
-    if (!isOpen) {
-      setCoords(null);
-      return;
-    }
+      return {
+        top,
+        left,
+        width: minWidth
+      };
+    },
+    []
+  );
 
-    updatePosition();
-
-    const handleScrollOrResize = () => {
-      updatePosition();
-    };
-
-    window.addEventListener('scroll', handleScrollOrResize, true);
-    window.addEventListener('resize', handleScrollOrResize);
-
-    return () => {
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-      window.removeEventListener('resize', handleScrollOrResize);
-    };
-  }, [isOpen, updatePosition]);
-
-  // Close when clicking outside
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
-      const target = e.target as Node;
-      if (
-        triggerRef.current?.contains(target) ||
-        listboxRef.current?.contains(target)
-      ) {
-        return;
-      }
-      setIsOpen(false);
-      setCoords(null);
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
-
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('touchstart', handlePointerDown);
-    };
-  }, [isOpen]);
+  const {
+    isOpen,
+    coords,
+    triggerRef,
+    panelRef: listboxRef,
+    open,
+    close,
+    toggle: handleToggle
+  } = usePopover<HTMLButtonElement, HTMLDivElement>({
+    disabled,
+    calculateCoords
+  });
 
   // Handle keyboard navigation
   const handleKeyDown = (e: ReactKeyboardEvent) => {
@@ -152,8 +90,7 @@ export function Select<T extends string = string>({
     if (e.key === 'Escape') {
       if (isOpen) {
         e.stopPropagation();
-        setIsOpen(false);
-        setCoords(null);
+        close();
       }
       return;
     }
@@ -167,8 +104,7 @@ export function Select<T extends string = string>({
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       if (!isOpen) {
-        setCoords(calculateCoords());
-        setIsOpen(true);
+        open();
         return;
       }
       const currentIndex = options.findIndex((opt) => opt.value === value);
@@ -180,8 +116,7 @@ export function Select<T extends string = string>({
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (!isOpen) {
-        setCoords(calculateCoords());
-        setIsOpen(true);
+        open();
         return;
       }
       const currentIndex = options.findIndex((opt) => opt.value === value);
@@ -194,9 +129,9 @@ export function Select<T extends string = string>({
   const handleOptionClick = useCallback(
     (optionValue: T) => {
       onChange(optionValue);
-      setIsOpen(false);
+      close();
     },
-    [onChange]
+    [onChange, close]
   );
 
   // Group options if any option has group

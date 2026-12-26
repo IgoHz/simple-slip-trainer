@@ -1,15 +1,15 @@
 'use client';
 
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo } from 'react';
 import clsx from 'clsx';
 import {
   ImportPlan,
   ImportStrategy,
   ParsedCombinationsImport,
-  planCombinationImport,
   PunchCombination
 } from '@/entities/combination';
 import { Button, Icon } from '@/shared/ui';
+import { useImportPreviewViewModel } from '../model/use-import-preview-view-model';
 import ConfirmationModal from './confirmation-modal';
 import PunchBadge from './punch-badge';
 
@@ -34,59 +34,27 @@ export function ImportPreviewModal({
   onConfirm,
   onCancel
 }: ImportPreviewModalProps) {
-  const [showEmptyReplaceConfirm, setShowEmptyReplaceConfirm] = useState(false);
-  const cancelBtnRef = useRef<HTMLButtonElement | null>(null);
-
-  const plan = useMemo(() => {
-    if (!parsed || !parsed.ok) {
-      return null;
-    }
-    return planCombinationImport(
-      existingCombinations,
-      parsed.validCombinations,
-      strategy
-    );
-  }, [existingCombinations, parsed, strategy]);
-
-  const idConflictOriginalIds = useMemo(
-    () => new Set(plan?.idConflicts.map((c) => c.originalId) ?? []),
-    [plan]
-  );
-
-  useEffect(() => {
-    if (!isOpen) {
-      setShowEmptyReplaceConfirm(false);
-      return;
-    }
-
-    cancelBtnRef.current?.focus();
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !showEmptyReplaceConfirm) {
-        e.stopPropagation();
-        onCancel();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onCancel, showEmptyReplaceConfirm]);
+  const {
+    plan,
+    idConflictOriginalIds,
+    isEmptyImport,
+    hasInvalidEntries,
+    confirmLabel,
+    showEmptyReplaceConfirm,
+    cancelBtnRef,
+    handleConfirmClick,
+    confirmEmptyReplace,
+    cancelEmptyReplace
+  } = useImportPreviewViewModel({
+    isOpen,
+    parsed,
+    existingCombinations,
+    strategy,
+    onConfirm,
+    onCancel
+  });
 
   if (!isOpen || !parsed) return null;
-
-  const isEmptyImport = parsed.ok && parsed.validCombinations.length === 0;
-  const hasInvalidEntries = parsed.invalidEntries.length > 0;
-  const isEmptyReplaceWithExisting =
-    strategy === 'replace' && isEmptyImport && existingCombinations.length > 0;
-
-  const handleConfirmClick = () => {
-    if (!plan) return;
-    if (isEmptyReplaceWithExisting) {
-      setShowEmptyReplaceConfirm(true);
-      return;
-    }
-    onConfirm(plan);
-  };
 
   return (
     <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-4">
@@ -404,13 +372,7 @@ export function ImportPreviewModal({
             <Button
               type="button"
               className="!px-3 !py-1 text-xs font-bold !bg-accent !border-accent !text-accent-text"
-              label={
-                strategy === 'replace'
-                  ? `Replace All (${plan.addedCount})`
-                  : isEmptyImport
-                    ? 'Done (No Changes)'
-                    : `Merge (${plan.addedCount})`
-              }
+              label={confirmLabel}
               onClick={handleConfirmClick}
             />
           )}
@@ -424,13 +386,8 @@ export function ImportPreviewModal({
         confirmLabel="Remove All"
         cancelLabel="Cancel"
         isDestructive={true}
-        onConfirm={() => {
-          setShowEmptyReplaceConfirm(false);
-          if (plan) {
-            onConfirm(plan);
-          }
-        }}
-        onCancel={() => setShowEmptyReplaceConfirm(false)}
+        onConfirm={confirmEmptyReplace}
+        onCancel={cancelEmptyReplace}
       />
     </div>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useCallback, useState } from 'react';
+import { memo } from 'react';
 import clsx from 'clsx';
 import { CombinationPunch } from '@/entities/combination';
 import { PunchType, SectorPosition } from '@/entities/sector';
@@ -8,16 +8,17 @@ import { Button, Icon, Select, SelectOption } from '@/shared/ui';
 import {
   ALL_PUNCH_POSITIONS,
   ALL_PUNCH_TYPES,
-  getPunchLevel,
-  getSectorPosition,
-  isStraightPunch,
   PUNCH_LABELS,
-  PUNCH_POSITION_LABELS,
-  PunchLevel,
+  PUNCH_POSITION_LABELS
+} from '../config/punch';
+import {
+  getPunchLevel,
+  isStraightPunch,
   toPunchType,
-  toSectorPosition,
-  togglePunchLevel
-} from '../model/punch-helpers';
+  toSectorPosition
+} from '../lib/punch-helpers';
+import { PunchLevel } from '../model/types';
+import { usePunchSequenceEditorViewModel } from '../model/use-punch-sequence-editor-view-model';
 
 export interface PunchSequenceEditorProps {
   punches: CombinationPunch[];
@@ -53,54 +54,7 @@ export function PunchSequenceEditor({
   error,
   className
 }: PunchSequenceEditorProps) {
-  const [selectedLevel, setSelectedLevel] = useState<PunchLevel>(
-    PunchLevel.UPPER
-  );
-
-  const handleAddPunch = useCallback(
-    (punchType: PunchType) => {
-      const position = getSectorPosition(punchType, selectedLevel);
-      onChange([...punches, position]);
-    },
-    [punches, selectedLevel, onChange]
-  );
-
-  const handleUpdatePosition = useCallback(
-    (index: number, position: SectorPosition) => {
-      const updated = [...punches];
-      updated[index] = position;
-      onChange(updated);
-    },
-    [punches, onChange]
-  );
-
-  const handleToggleLevel = useCallback(
-    (index: number) => {
-      const updated = [...punches];
-      updated[index] = togglePunchLevel(updated[index]);
-      onChange(updated);
-    },
-    [punches, onChange]
-  );
-
-  const handleRemovePunch = useCallback(
-    (index: number) => {
-      const updated = punches.filter((_, i) => i !== index);
-      onChange(updated);
-    },
-    [punches, onChange]
-  );
-
-  const handleMovePunch = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      if (toIndex < 0 || toIndex >= punches.length) return;
-      const updated = [...punches];
-      const [item] = updated.splice(fromIndex, 1);
-      updated.splice(toIndex, 0, item);
-      onChange(updated);
-    },
-    [punches, onChange]
-  );
+  const vm = usePunchSequenceEditorViewModel({ punches, onChange });
 
   return (
     <div className={clsx('flex flex-col gap-3', className)}>
@@ -168,13 +122,13 @@ export function PunchSequenceEditor({
                       ? 'Upper/Head punch - Click to switch to Lower/Body'
                       : 'Lower/Body punch - Click to switch to Upper/Head'
                   }
-                  onClick={() => handleToggleLevel(index)}
+                  onClick={() => vm.toggleLevel(index)}
                 />
 
                 {/* Custom Pixel Select Field */}
                 <Select
                   value={position}
-                  onChange={(newPos) => handleUpdatePosition(index, newPos)}
+                  onChange={(newPos) => vm.updatePosition(index, newPos)}
                   options={PUNCH_SELECT_OPTIONS}
                   className="flex-1 min-w-0"
                   aria-label={`Select punch position for step ${index + 1}`}
@@ -188,7 +142,7 @@ export function PunchSequenceEditor({
                     disabled={index === 0}
                     aria-label={`Move punch ${index + 1} up`}
                     title="Move punch up"
-                    onClick={() => handleMovePunch(index, index - 1)}
+                    onClick={() => vm.movePunchUp(index)}
                   />
                   <Button
                     type="button"
@@ -197,7 +151,7 @@ export function PunchSequenceEditor({
                     disabled={index === punches.length - 1}
                     aria-label={`Move punch ${index + 1} down`}
                     title="Move punch down"
-                    onClick={() => handleMovePunch(index, index + 1)}
+                    onClick={() => vm.movePunchDown(index)}
                   />
                   <Button
                     type="button"
@@ -205,7 +159,7 @@ export function PunchSequenceEditor({
                     icon={<Icon iconName="trash" />}
                     aria-label={`Remove punch ${index + 1}`}
                     title="Remove punch"
-                    onClick={() => handleRemovePunch(index)}
+                    onClick={() => vm.removePunch(index)}
                   />
                 </div>
               </div>
@@ -237,29 +191,29 @@ export function PunchSequenceEditor({
             type="button"
             className={clsx(
               '!h-control-md text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap',
-              selectedLevel === PunchLevel.UPPER
+              vm.selectedLevel === PunchLevel.UPPER
                 ? '!bg-control-active !border-control-active !text-control-active-text'
                 : 'hover:border-border-strong'
             )}
             icon={<Icon iconName="arrowUp" className="w-3 h-3 shrink-0" />}
             iconPosition="left"
             label="High (Head)"
-            aria-pressed={selectedLevel === PunchLevel.UPPER}
-            onClick={() => setSelectedLevel(PunchLevel.UPPER)}
+            aria-pressed={vm.selectedLevel === PunchLevel.UPPER}
+            onClick={() => vm.selectLevel(PunchLevel.UPPER)}
           />
           <Button
             type="button"
             className={clsx(
               '!h-control-md text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap',
-              selectedLevel === PunchLevel.LOWER
+              vm.selectedLevel === PunchLevel.LOWER
                 ? '!bg-control-active !border-control-active !text-control-active-text'
                 : 'hover:border-border-strong'
             )}
             icon={<Icon iconName="arrowDown" className="w-3 h-3 shrink-0" />}
             iconPosition="left"
             label="Low (Body)"
-            aria-pressed={selectedLevel === PunchLevel.LOWER}
-            onClick={() => setSelectedLevel(PunchLevel.LOWER)}
+            aria-pressed={vm.selectedLevel === PunchLevel.LOWER}
+            onClick={() => vm.selectLevel(PunchLevel.LOWER)}
           />
         </div>
 
@@ -276,7 +230,7 @@ export function PunchSequenceEditor({
                 key={type}
                 type="button"
                 className="!h-control-lg !px-2.5 text-xs flex items-center justify-between text-left font-sans"
-                onClick={() => handleAddPunch(type)}
+                onClick={() => vm.addPunch(type)}
                 label={`+ ${PUNCH_LABELS[type]}`}
                 icon={
                   <Icon

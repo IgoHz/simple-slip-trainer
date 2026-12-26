@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 export function useInterval(
@@ -17,5 +19,9 @@ export function useInterval(
     } else {
       clearInterval(timerId.current);
     }
+
+    return () => {
+      clearInterval(timerId.current);
+    };
   }, [isRunning, delay]);
 }

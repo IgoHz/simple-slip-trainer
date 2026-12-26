@@ -9,13 +9,9 @@ import {
   useMemo,
   useState
 } from 'react';
-import {
-  readThemePreference,
-  saveThemePreference,
-  Theme
-} from '@/shared/lib/theme';
+import { readThemePreference, saveThemePreference, Theme } from './theme';
 
-interface ThemeContextValue {
+export interface ThemeContextValue {
   theme: Theme;
   toggleTheme: () => void;
 }

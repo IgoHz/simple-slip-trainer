@@ -1,16 +1,15 @@
 'use client';
 
-import { ChangeEvent, memo, useRef, useState } from 'react';
+import { memo } from 'react';
 import clsx from 'clsx';
 import { PunchCombination } from '@/entities/combination';
 import { Button, Icon } from '@/shared/ui';
+import { CombinationStatusNotice } from '../model/types';
+import { useCombinationListViewModel } from '../model/use-combination-list-view-model';
 import ConfirmationModal from './confirmation-modal';
 import PunchBadge from './punch-badge';
 
-export interface CombinationStatusNotice {
-  type: 'info' | 'error';
-  message: string;
-}
+export type { CombinationStatusNotice };
 
 export interface CombinationListProps {
   combinations: PunchCombination[];
@@ -39,24 +38,23 @@ export function CombinationList({
   onDismissNotice,
   className
 }: CombinationListProps) {
-  const [deletingCombo, setDeletingCombo] = useState<PunchCombination | null>(
-    null
-  );
-  const [showResetModal, setShowResetModal] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const handleImportClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    // Reset value so re-selecting the same file still triggers onChange
-    event.target.value = '';
-    if (file && onImportFile) {
-      onImportFile(file);
-    }
-  };
+  const {
+    deletingCombo,
+    showResetModal,
+    fileInputRef,
+    triggerFileImport,
+    handleFileChange,
+    requestDelete,
+    confirmDelete,
+    cancelDelete,
+    requestReset,
+    confirmReset,
+    cancelReset
+  } = useCombinationListViewModel({
+    onDelete,
+    onResetDefaults,
+    onImportFile
+  });
 
   const showPortabilityBar = Boolean(onExport || onImportFile);
 
@@ -76,7 +74,7 @@ export function CombinationList({
             icon={<Icon iconName="reset" />}
             label="Defaults"
             title="Reset combinations to defaults"
-            onClick={() => setShowResetModal(true)}
+            onClick={requestReset}
           />
         </div>
 
@@ -100,7 +98,7 @@ export function CombinationList({
                   label={isImporting ? 'Reading...' : 'Import JSON'}
                   disabled={isImporting}
                   title="Import combinations from a JSON file"
-                  onClick={handleImportClick}
+                  onClick={triggerFileImport}
                 />
               </>
             )}
@@ -160,7 +158,7 @@ export function CombinationList({
             <Button
               className="!px-3 !py-1 text-xs"
               label="Restore Defaults"
-              onClick={() => setShowResetModal(true)}
+              onClick={requestReset}
             />
           </div>
         </div>
@@ -198,7 +196,7 @@ export function CombinationList({
                     icon={<Icon iconName="trash" />}
                     aria-label={`Delete ${combo.name}`}
                     title="Delete combination"
-                    onClick={() => setDeletingCombo(combo)}
+                    onClick={() => requestDelete(combo)}
                   />
                 </div>
               </div>
@@ -230,13 +228,8 @@ export function CombinationList({
         confirmLabel="Delete"
         cancelLabel="Cancel"
         isDestructive={true}
-        onConfirm={() => {
-          if (deletingCombo) {
-            onDelete(deletingCombo.id);
-            setDeletingCombo(null);
-          }
-        }}
-        onCancel={() => setDeletingCombo(null)}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
       />
 
       {/* Reset Defaults Confirmation Modal */}
@@ -247,11 +240,8 @@ export function CombinationList({
         confirmLabel="Reset"
         cancelLabel="Cancel"
         isDestructive={true}
-        onConfirm={() => {
-          onResetDefaults();
-          setShowResetModal(false);
-        }}
-        onCancel={() => setShowResetModal(false)}
+        onConfirm={confirmReset}
+        onCancel={cancelReset}
       />
     </div>
   );

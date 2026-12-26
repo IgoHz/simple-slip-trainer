@@ -1,8 +1,8 @@
 import clsx from 'clsx';
-import { Copyright } from '@/shared/ui';
+import { Copyright } from '@/shared/ui/index.server';
 import { Controls } from '@/widgets/controls';
 import { Sectors } from '@/widgets/sectors';
-import { ThemeProvider } from '@/app/theme-provider';
+import { ThemeProvider } from '@/shared/lib/theme-provider';
 
 export default function TrainerPage() {
   return (

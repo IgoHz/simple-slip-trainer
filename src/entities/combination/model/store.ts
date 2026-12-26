@@ -6,21 +6,12 @@ import {
   StorageValue
 } from 'zustand/middleware';
 import { PRESET_COMBINATIONS } from '../config/combinations';
+import { generateCombinationId } from '../lib/id';
 import { validateCombination } from '../lib/sequence-selector';
 import { CombinationState, PunchCombination } from './types';
 
 export interface CombinationPersistedState {
   combinations: PunchCombination[];
-}
-
-export function generateCombinationId(): string {
-  if (
-    typeof crypto !== 'undefined' &&
-    typeof crypto.randomUUID === 'function'
-  ) {
-    return crypto.randomUUID();
-  }
-  return `combo-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 }
 
 export function createCombinationStorage(): PersistStorage<CombinationPersistedState> {

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { ThemeProvider } from '@/app/theme-provider';
+import { ThemeProvider } from '@/shared/lib';
 import { THEME_STORAGE_KEY } from '@/shared/lib/theme';
 import { ThemeToggle } from '@/widgets/controls/ui/theme-toggle';
 

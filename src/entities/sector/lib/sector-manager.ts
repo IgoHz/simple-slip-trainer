@@ -1,4 +1,4 @@
-import { config as sectorPositionsConfig } from '../model/config';
+import { config as sectorPositionsConfig } from '../config/sector';
 import { ISectorManager } from '../model/types';
 
 export function sectorFactory(

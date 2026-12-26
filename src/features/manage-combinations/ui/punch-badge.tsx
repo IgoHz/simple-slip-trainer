@@ -4,13 +4,12 @@ import { CombinationPunch } from '@/entities/combination';
 import { SectorPosition, toPunchType } from '@/entities/sector';
 import { Icon } from '@/shared/ui';
 import {
-  getPunchLevel,
-  isStraightPunch,
   PUNCH_LABELS,
   PUNCH_POSITION_LABELS,
-  PUNCH_SHORT_LABELS,
-  PunchLevel
-} from '../model/punch-helpers';
+  PUNCH_SHORT_LABELS
+} from '../config/punch';
+import { getPunchLevel, isStraightPunch } from '../lib/punch-helpers';
+import { PunchLevel } from '../model/types';
 
 export interface PunchBadgeProps {
   punch: CombinationPunch;
